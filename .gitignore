@@ -1,0 +1,9 @@
+.DS_Store
+*.xcodeproj/
+xcuserdata/
+DerivedData/
+build/
+.dd/
+BangCuuChuong/Info.plist
+screenshots/raw/
+.dd-device/

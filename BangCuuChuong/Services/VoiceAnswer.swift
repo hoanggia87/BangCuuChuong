@@ -1,0 +1,228 @@
+import AVFoundation
+import Foundation
+import Observation
+import Speech
+
+/// Đọc số từ câu nói tiếng Việt: "chín" → 9, "hai mươi bốn" → 24, "mười lăm" → 15,
+/// "bốn lăm" → 45, "một trăm" → 100, hoặc chữ số "24". Lấy số cuối cùng bé nói,
+/// nên "ba nhân ba bằng chín" → 9.
+enum VietnameseNumber {
+    private static let units: [String: Int] = [
+        "một": 1, "mốt": 1, "hai": 2, "ba": 3, "bốn": 4, "tư": 4,
+        "năm": 5, "lăm": 5, "nhăm": 5, "sáu": 6, "bảy": 7, "bẩy": 7, "tám": 8, "chín": 9,
+    ]
+
+    private enum Last { case none, unit, ten, tens, hundred, linh, done }
+
+    static func lastNumber(in text: String) -> Int? { numbers(in: text).last }
+
+    static func numbers(in text: String) -> [Int] {
+        let tokens = text.precomposedStringWithCanonicalMapping.lowercased()
+            .components(separatedBy: CharacterSet.alphanumerics.inverted)
+            .filter { !$0.isEmpty }
+        var out: [Int] = []
+        var current: Int?
+        var last = Last.none
+
+        func flush() {
+            if let current { out.append(current) }
+            current = nil
+            last = .none
+        }
+
+        for token in tokens {
+            if let digits = Int(token) {
+                flush()
+                out.append(digits)
+            } else if let unit = units[token] {
+                if let c = current, [.ten, .tens, .hundred, .linh].contains(last) {
+                    current = c + unit
+                    last = .done
+                } else if let c = current, last == .unit, (2...9).contains(c) {
+                    current = c * 10 + unit          // nói tắt: "hai tư" = 24
+                    last = .done
+                } else {
+                    flush()
+                    current = unit
+                    last = .unit
+                }
+            } else if token == "mười" {
+                if let c = current, last == .hundred || last == .linh {
+                    current = c + 10
+                } else {
+                    flush()
+                    current = 10
+                }
+                last = .ten
+            } else if token == "mươi" {
+                if let c = current, last == .unit {
+                    current = c * 10
+                    last = .tens
+                }
+            } else if token == "trăm" {
+                if let c = current, last == .unit {
+                    current = c * 100
+                    last = .hundred
+                }
+            } else if token == "linh" || token == "lẻ" {
+                if last == .hundred { last = .linh }
+            } else {
+                flush()
+            }
+        }
+        flush()
+        return out
+    }
+}
+
+/// Nghe bé nói đáp án bằng nhận dạng giọng nói tiếng Việt của iOS.
+/// Dùng trên máy nếu máy hỗ trợ; nếu không, iOS gửi âm thanh lên máy chủ Apple để nhận dạng.
+/// App không lưu âm thanh hay chữ nhận được.
+@MainActor @Observable
+final class VoiceAnswer {
+    enum State: Equatable { case idle, starting, listening, denied, unavailable }
+
+    private(set) var state: State = .idle
+    /// Chữ nhận được trong lần nghe hiện tại.
+    private(set) var heard = ""
+
+    @ObservationIgnored private let recognizer = SFSpeechRecognizer(locale: Locale(identifier: "vi-VN"))
+    @ObservationIgnored private var engine: AVAudioEngine?
+    @ObservationIgnored private var request: SFSpeechAudioBufferRecognitionRequest?
+    @ObservationIgnored private var task: SFSpeechRecognitionTask?
+    @ObservationIgnored private var token = 0
+    @ObservationIgnored private var acceptTask: Task<Void, Never>?
+    @ObservationIgnored private var timeoutTask: Task<Void, Never>?
+    @ObservationIgnored private var onNumber: ((Int) -> Void)?
+
+    /// Bé ngừng nói bao lâu thì chốt số (tránh "mười" bị chốt trước khi nói "lăm").
+    static let settleDelay = Duration.milliseconds(700)
+    /// Nghe tối đa bao lâu mỗi lần.
+    static let listenLimit = Duration.seconds(10)
+
+    static var isSupported: Bool { SFSpeechRecognizer(locale: Locale(identifier: "vi-VN")) != nil }
+
+    var isUnusable: Bool { state == .denied || state == .unavailable }
+
+    func listen(onNumber: @escaping (Int) -> Void) async {
+        stop()
+        let myToken = token
+        state = .starting
+        guard let recognizer, recognizer.isAvailable else {
+            state = .unavailable
+            return
+        }
+        guard await Self.requestPermissions() else {
+            state = .denied
+            return
+        }
+        guard myToken == token else { return }
+
+        AppAudio.useMicrophone(true)
+        let engine = AVAudioEngine()
+        let input = engine.inputNode
+        let format = input.outputFormat(forBus: 0)
+        guard format.sampleRate > 0, format.channelCount > 0 else {
+            state = .unavailable
+            return
+        }
+        let request = SFSpeechAudioBufferRecognitionRequest()
+        request.shouldReportPartialResults = true
+        request.contextualStrings = (1...100).map(String.init)
+        if recognizer.supportsOnDeviceRecognition { request.requiresOnDeviceRecognition = true }
+
+        input.installTap(onBus: 0, bufferSize: 1024, format: format, block: Self.tapBlock(request))
+        engine.prepare()
+        do {
+            try engine.start()
+        } catch {
+            input.removeTap(onBus: 0)
+            state = .unavailable
+            return
+        }
+        self.engine = engine
+        self.request = request
+        self.onNumber = onNumber
+        heard = ""
+        task = recognizer.recognitionTask(with: request, resultHandler: Self.resultHandler(owner: self, token: myToken))
+        state = .listening
+        timeoutTask = Task { [weak self] in
+            try? await Task.sleep(for: Self.listenLimit)
+            guard !Task.isCancelled, let self, self.token == myToken else { return }
+            self.stop()
+        }
+    }
+
+    func stop() {
+        token += 1
+        acceptTask?.cancel()
+        timeoutTask?.cancel()
+        if let engine {
+            engine.stop()
+            engine.inputNode.removeTap(onBus: 0)
+        }
+        request?.endAudio()
+        task?.cancel()
+        engine = nil
+        request = nil
+        task = nil
+        onNumber = nil
+        if state == .listening || state == .starting { state = .idle }
+    }
+
+    /// Gọi khi phụ huynh chọn chế độ "Nói" để hộp xin quyền hiện ra ngay ở màn cài đặt.
+    nonisolated static func requestPermissions() async -> Bool {
+        let speechOK: Bool
+        if SFSpeechRecognizer.authorizationStatus() == .authorized {
+            speechOK = true
+        } else {
+            speechOK = await withCheckedContinuation { continuation in
+                SFSpeechRecognizer.requestAuthorization { status in
+                    continuation.resume(returning: status == .authorized)
+                }
+            }
+        }
+        guard speechOK else { return false }
+        return await AVAudioApplication.requestRecordPermission()
+    }
+
+    private func handle(text: String?, isFinal: Bool, failed: Bool, token t: Int) {
+        guard t == token else { return }
+        if let text {
+            heard = text
+            acceptTask?.cancel()
+            if let number = VietnameseNumber.lastNumber(in: text) {
+                if isFinal {
+                    accept(number)
+                    return
+                }
+                acceptTask = Task { [weak self] in
+                    try? await Task.sleep(for: Self.settleDelay)
+                    guard !Task.isCancelled, let self, self.token == t else { return }
+                    self.accept(number)
+                }
+                return
+            }
+        }
+        if isFinal || failed { stop() }
+    }
+
+    private func accept(_ number: Int) {
+        let callback = onNumber
+        stop()
+        callback?(number)
+    }
+
+    nonisolated private static func tapBlock(_ request: SFSpeechAudioBufferRecognitionRequest) -> AVAudioNodeTapBlock {
+        { buffer, _ in request.append(buffer) }
+    }
+
+    nonisolated private static func resultHandler(owner: VoiceAnswer, token: Int) -> (SFSpeechRecognitionResult?, Error?) -> Void {
+        { result, error in
+            let text = result?.bestTranscription.formattedString
+            let isFinal = result?.isFinal ?? false
+            let failed = error != nil
+            Task { @MainActor in owner.handle(text: text, isFinal: isFinal, failed: failed, token: token) }
+        }
+    }
+}
