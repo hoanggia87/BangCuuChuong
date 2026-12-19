@@ -2,7 +2,8 @@
 # Build Release + upload lên App Store Connect/TestFlight (team R552MAJWNT).
 # Ký và tải lên bằng API key App Store Connect. Mã key/issuer đọc từ ~/.appstoreconnect/asc.env
 # (ASC_KEY_ID=..., ASC_ISSUER_ID=...), khoá ở ~/.appstoreconnect/private_keys/AuthKey_<ASC_KEY_ID>.p8.
-# Cần tạo app trên App Store Connect với bundle id vn.hoanggia.bangcuuchuong trước lần upload đầu.
+# Ký bản phát hành bằng chứng chỉ "Apple Distribution" trên máy + profile "BangCuuChuong App Store"
+# (API key không có quyền ký trên đám mây). Profile hết hạn cùng chứng chỉ (2027-05-21).
 # Chạy: sh tools/release_testflight.sh
 set -e
 cd "$(dirname "$0")/.."
@@ -21,7 +22,11 @@ cat > build/ExportOptions.plist <<PLIST
   <key>method</key><string>app-store-connect</string>
   <key>destination</key><string>upload</string>
   <key>teamID</key><string>R552MAJWNT</string>
-  <key>signingStyle</key><string>automatic</string>
+  <key>signingStyle</key><string>manual</string>
+  <key>signingCertificate</key><string>Apple Distribution</string>
+  <key>provisioningProfiles</key><dict>
+    <key>vn.hoanggia.bangcuuchuong</key><string>BangCuuChuong App Store</string>
+  </dict>
   <key>uploadSymbols</key><true/>
   <key>manageAppVersionAndBuildNumber</key><false/>
 </dict></plist>
