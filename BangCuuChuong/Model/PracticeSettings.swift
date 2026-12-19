@@ -13,7 +13,7 @@ struct PracticeSettings: Codable, Hashable, Sendable {
     var answerMode: AnswerMode = .choices
     /// 0 = không đếm giờ.
     var secondsPerQuestion: Int = 0
-    /// Sai thì bé làm lại ngay câu đó cho đến khi đúng (tắt: hiện đáp án rồi qua câu).
+    /// Sai thì người học làm lại ngay câu đó cho đến khi đúng (tắt: hiện đáp án rồi qua câu).
     var tryUntilCorrect: Bool = true
     var retryWrong: Bool = true
     var readAloud: Bool = false

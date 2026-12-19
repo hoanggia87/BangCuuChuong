@@ -31,8 +31,8 @@ targets:
         UILaunchScreen:
           UIColorName: LaunchBackground
         UIUserInterfaceStyle: Light
-        NSMicrophoneUsageDescription: Micro dùng để bé nói đáp án khi luyện tập. Âm thanh không được lưu lại.
-        NSSpeechRecognitionUsageDescription: Nhận dạng giọng nói giúp app hiểu đáp án bé nói. App không lưu giọng nói hay chữ nhận được.
+        NSMicrophoneUsageDescription: Micro dùng để nói đáp án khi luyện tập. Âm thanh không được lưu lại.
+        NSSpeechRecognitionUsageDescription: Nhận dạng giọng nói giúp app hiểu đáp án bạn nói. App không lưu giọng nói hay chữ nhận được.
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: false
         UISupportedInterfaceOrientations:

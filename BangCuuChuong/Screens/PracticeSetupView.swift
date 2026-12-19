@@ -34,7 +34,7 @@ struct PracticeSetupView: View {
                     section("Cách trả lời") {
                         PillPicker(options: answerOptions, selection: $s.answerMode, columns: answerOptions.count)
                         if s.answerMode == .voice {
-                            Text("Bé nói đáp án, ví dụ \"chín\" hay \"hai mươi bốn\". Lần đầu máy sẽ hỏi quyền dùng micro. Nên luyện ở chỗ yên tĩnh.")
+                            Text("Nói đáp án, ví dụ \"chín\" hay \"hai mươi bốn\". Lần đầu máy sẽ hỏi quyền dùng micro. Nên luyện ở chỗ yên tĩnh.")
                                 .font(.kid(14, .semibold))
                                 .foregroundStyle(Theme.inkSoft)
                         }
@@ -47,10 +47,10 @@ struct PracticeSetupView: View {
                         VStack(spacing: 14) {
                             Toggle(isOn: $s.tryUntilCorrect) {
                                 toggleLabel("Sai thì thử lại đến khi đúng",
-                                            s.tryUntilCorrect ? "Bé làm lại ngay câu đó" : "Hiện đáp án rồi qua câu")
+                                            s.tryUntilCorrect ? "Làm lại ngay câu đó" : "Hiện đáp án rồi qua câu")
                             }
                             Toggle(isOn: $s.retryWrong) {
-                                toggleLabel("Hỏi lại câu sai sau vài câu", "Giúp bé nhớ lâu hơn")
+                                toggleLabel("Hỏi lại câu sai sau vài câu", "Giúp nhớ lâu hơn")
                             }
                             if Speaker.shared.hasVoice {
                                 Toggle(isOn: $s.readAloud) {
@@ -109,6 +109,17 @@ struct PracticeSetupView: View {
             s.tables = Set(args[i + 1].split(separator: ",").compactMap { Int($0) })
         }
         if args.contains("-showAnswer") { s.tryUntilCorrect = false }
+        if let i = args.firstIndex(of: "-facts"), i + 1 < args.count {
+            // Ví dụ: -facts 3x4,6x7 → luyện đúng các phép này theo thứ tự (để chụp ảnh).
+            let facts = args[i + 1].split(separator: ",").compactMap { item -> Fact? in
+                let parts = item.split(separator: "x").compactMap { Int($0) }
+                return parts.count == 2 ? Fact(table: parts[0], multiplier: parts[1]) : nil
+            }
+            s.order = .sequential
+            let demo = PracticeSession(settings: s, facts: facts)
+            demo.onAnswer = { [progress] fact, correct in progress.record(fact, correct: correct) }
+            session = demo
+        }
         if args.contains("-autostart") { start() }
         if args.contains("-demoWrong") {
             session?.submit(-1)

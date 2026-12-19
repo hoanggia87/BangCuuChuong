@@ -29,7 +29,7 @@ struct HomeView: View {
                     .buttonStyle(ChunkyButtonStyle.accent)
 
                     NavigationLink(value: Route.achievements) {
-                        MenuLabel(title: "Thành tích", subtitle: "Bé đã thuộc được bao nhiêu?")
+                        MenuLabel(title: "Thành tích", subtitle: "Đã thuộc được bao nhiêu phép tính?")
                     }
                     .buttonStyle(ChunkyButtonStyle.plain)
 

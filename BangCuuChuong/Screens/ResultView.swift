@@ -9,7 +9,7 @@ struct ResultView: View {
         switch session.stars {
         case 3: "Siêu sao cửu chương!"
         case 2: "Giỏi lắm!"
-        case 1: "Cố lên, bé làm được mà!"
+        case 1: "Cố lên, bạn làm được mà!"
         default: "Cùng luyện thêm nhé!"
         }
     }

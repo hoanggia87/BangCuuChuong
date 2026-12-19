@@ -21,14 +21,14 @@ final class PracticeSession: Identifiable {
     private(set) var correctCount = 0
     private(set) var streak = 0
     private(set) var bestStreak = 0
-    /// Các phép tính bé làm sai trong lượt, theo thứ tự gặp.
+    /// Các phép tính người học làm sai trong lượt, theo thứ tự gặp.
     private(set) var mistakes: [Fact] = []
     private(set) var typed = ""
     /// Số lần sai ở câu hiện tại (chế độ thử lại đến khi đúng).
     private(set) var wrongTries = 0
-    /// Các đáp án bé đã chọn sai ở câu hiện tại.
+    /// Các đáp án người học đã chọn sai ở câu hiện tại.
     private(set) var eliminated: Set<Int> = []
-    /// Tăng mỗi lần bé trả lời sai nhưng vẫn ở lại câu đó, để giao diện rung + báo.
+    /// Tăng mỗi lần người học trả lời sai nhưng vẫn ở lại câu đó, để giao diện rung + báo.
     private(set) var wrongTick = 0
     private(set) var secondsLeft = 0
     private(set) var startedAt = Date()
@@ -155,7 +155,7 @@ final class PracticeSession: Identifiable {
         onAnswer?(q.fact, false)
     }
 
-    /// Hết giờ: hiện đáp án đúng rồi bé bấm "Tiếp tục".
+    /// Hết giờ: hiện đáp án đúng rồi người học bấm "Tiếp tục".
     private func timeUp() {
         guard phase == .asking, let q = question else { return }
         if wrongTries == 0 {

@@ -4,7 +4,7 @@ import Observation
 import Speech
 
 /// Đọc số từ câu nói tiếng Việt: "chín" → 9, "hai mươi bốn" → 24, "mười lăm" → 15,
-/// "bốn lăm" → 45, "một trăm" → 100, hoặc chữ số "24". Lấy số cuối cùng bé nói,
+/// "bốn lăm" → 45, "một trăm" → 100, hoặc chữ số "24". Lấy số cuối cùng người học nói,
 /// nên "ba nhân ba bằng chín" → 9.
 enum VietnameseNumber {
     private static let units: [String: Int] = [
@@ -75,7 +75,7 @@ enum VietnameseNumber {
     }
 }
 
-/// Nghe bé nói đáp án bằng nhận dạng giọng nói tiếng Việt của iOS.
+/// Nghe người học nói đáp án bằng nhận dạng giọng nói tiếng Việt của iOS.
 /// Dùng trên máy nếu máy hỗ trợ; nếu không, iOS gửi âm thanh lên máy chủ Apple để nhận dạng.
 /// App không lưu âm thanh hay chữ nhận được.
 @MainActor @Observable
@@ -95,7 +95,7 @@ final class VoiceAnswer {
     @ObservationIgnored private var timeoutTask: Task<Void, Never>?
     @ObservationIgnored private var onNumber: ((Int) -> Void)?
 
-    /// Bé ngừng nói bao lâu thì chốt số (tránh "mười" bị chốt trước khi nói "lăm").
+    /// Người học ngừng nói bao lâu thì chốt số (tránh "mười" bị chốt trước khi nói "lăm").
     static let settleDelay = Duration.milliseconds(700)
     /// Nghe tối đa bao lâu mỗi lần.
     static let listenLimit = Duration.seconds(10)

@@ -51,8 +51,9 @@ struct PracticeView: View {
     @ViewBuilder
     private func content(_ q: Question, size: CGSize) -> some View {
         let wide = size.width > size.height * 1.15
-        let questionWidth = wide ? min(size.width * 0.48, 540) : min(size.width, 560) - 64
-        let fontSize = min(max((questionWidth - 20) / 6.0, 34), 92)
+        let maxPanel: CGFloat = size.width > 900 ? 820 : 600
+        let questionWidth = wide ? min(size.width * 0.48, 540) : min(size.width, maxPanel) - 64
+        let fontSize = min(max((questionWidth - 20) / 6.0, 34), size.width > 900 ? 124 : 92)
         let keyHeight = min(max(size.height * 0.075, 58), 92)
         VStack(spacing: 12) {
             topBar
@@ -80,7 +81,7 @@ struct PracticeView: View {
             )
         }
         .padding(16)
-        .frame(maxWidth: wide ? 1100 : 600)
+        .frame(maxWidth: wide ? 1100 : maxPanel)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
@@ -170,7 +171,7 @@ struct PracticeView: View {
         switch session.phase {
         case .asking where session.wrongTries > 0:
             VStack(spacing: 8) {
-                Text("Chưa đúng, bé thử lại nhé!")
+                Text("Chưa đúng, thử lại nhé!")
                     .font(.kid(22, .heavy))
                     .foregroundStyle(Theme.coral)
                 if session.wrongTries >= 2 { hint(for: q) }
@@ -178,7 +179,7 @@ struct PracticeView: View {
             .transition(.opacity)
         case .asking:
             Text(session.settings.answerMode == .keypad ? "Bấm số rồi nhấn ✓"
-                 : usesVoice ? "Bé nói đáp án thật to nhé!" : "Chọn đáp án đúng nhé!")
+                 : usesVoice ? "Nói đáp án thật rõ nhé!" : "Chọn đáp án đúng nhé!")
                 .font(.kid(17, .bold))
                 .foregroundStyle(Theme.inkSoft)
         case .correct:
@@ -242,8 +243,8 @@ struct PracticeView: View {
         } else {
             if usesVoice {
                 Text(voice.state == .denied
-                     ? "Chưa được dùng micro (bật lại trong Cài đặt). Bé bấm số nhé!"
-                     : "Máy chưa nghe được tiếng Việt. Bé bấm số nhé!")
+                     ? "Chưa được dùng micro (bật lại trong Cài đặt). Hãy bấm số nhé!"
+                     : "Máy chưa nghe được tiếng Việt. Hãy bấm số nhé!")
                     .font(.kid(14, .bold))
                     .foregroundStyle(Theme.inkSoft)
                     .multilineTextAlignment(.center)
@@ -272,7 +273,7 @@ struct PracticeView: View {
         SoundFX.shared.play(.wrong)
         withAnimation(.linear(duration: 0.45)) { shakes += 1 }
         if session.wrongTries == 1 {
-            Speaker.shared.speak("Chưa đúng rồi, bé thử lại nhé!")
+            Speaker.shared.speak("Chưa đúng rồi, thử lại nhé!")
         }
     }
 
@@ -538,7 +539,7 @@ private struct VoicePad: View {
             Text(statusText)
                 .font(.kid(19, .heavy))
                 .foregroundStyle(Theme.ink)
-            Text(voice.heard.isEmpty ? " " : "Bé nói: “\(voice.heard)”")
+            Text(voice.heard.isEmpty ? " " : "Nghe được: “\(voice.heard)”")
                 .font(.kid(16, .semibold))
                 .foregroundStyle(Theme.inkSoft)
                 .lineLimit(1)
@@ -550,7 +551,7 @@ private struct VoicePad: View {
 
     private var statusText: String {
         switch voice.state {
-        case .listening: "Đang nghe bé nói…"
+        case .listening: "Đang nghe…"
         case .starting: "Chờ chút nhé…"
         default: "Bấm micro rồi nói đáp án"
         }
@@ -595,7 +596,7 @@ private struct WrongPanel: View {
         .padding(18)
         .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(.white))
         .task {
-            // Chống bé bấm liên tục mà lướt qua đáp án đúng.
+            // Chống người học bấm liên tục mà lướt qua đáp án đúng.
             try? await Task.sleep(for: .milliseconds(700))
             withAnimation { ready = true }
         }

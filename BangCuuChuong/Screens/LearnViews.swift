@@ -9,7 +9,7 @@ struct LearnListView: View {
             PlayfulBackground()
             ScrollView {
                 VStack(spacing: 18) {
-                    TitleText(text: "Bé muốn học bảng nào?", size: 26)
+                    TitleText(text: "Hôm nay học bảng nào?", size: 26)
                         .padding(.top, 8)
                     LazyVGrid(columns: columns, spacing: 14) {
                         ForEach(Fact.tables, id: \.self) { n in
@@ -99,6 +99,15 @@ struct TableDetailView: View {
         }
         .kidNavTitle("Bảng nhân \(table)")
         .onDisappear { stopReading() }
+        #if DEBUG
+        .onAppear {
+            let args = ProcessInfo.processInfo.arguments
+            if let i = args.firstIndex(of: "-expand"), i + 1 < args.count, let m = Int(args[i + 1]) {
+                revealed.insert(m)
+                expanded = m
+            }
+        }
+        #endif
     }
 
     private var header: some View {

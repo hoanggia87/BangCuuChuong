@@ -1,0 +1,100 @@
+# Cửu Chương Vui – Nội dung App Store Connect
+
+Theo cách làm của Sao Thưởng và Vui Học Toán: danh mục Education, 4+, **không** đăng ký mục Kids.
+**Không dùng chữ "bé"** ở ảnh chụp, phụ đề, mô tả và trong app: Vui Học Toán từng bị từ chối theo Guideline 2.3.8 vì chữ này (ngụ ý app chỉ dành cho trẻ em khi không nằm trong mục Kids).
+
+| Trường | Giá trị |
+|---|---|
+| App Name (≤30) | `Cửu Chương Vui` |
+| Subtitle (≤30) | `Học bảng nhân 1–9 thật vui` |
+| Bundle ID | `vn.hoanggia.bangcuuchuong` |
+| SKU | `cuuchuongvui` |
+| Ngôn ngữ chính | Vietnamese |
+| Category | Education (chính), Entertainment (phụ) |
+| Age Rating | 4+ (mọi mục "None") |
+| Giá | Miễn phí, không IAP, không quảng cáo |
+| Privacy Policy URL | https://hoanggia87.github.io/BangCuuChuong/privacy.html |
+| Support URL | https://hoanggia87.github.io/BangCuuChuong/support.html |
+| Marketing URL | https://hoanggia87.github.io/BangCuuChuong/ |
+| Copyright | 2026 Trần Hoàng Gia |
+| App Privacy | Data Not Collected |
+
+## Keywords (≤100 ký tự)
+
+```
+bảng nhân,cửu chương,phép nhân,toán lớp 2,toán lớp 3,tiểu học,ôn toán,học toán,luyện toán,vui học
+```
+
+## Promotional Text (≤170)
+
+```
+Ôn bảng nhân từ 1 đến 9: nghe đọc, xem hình minh hoạ, luyện mỗi lần một phép tính. Miễn phí, không quảng cáo, không cần mạng.
+```
+
+## Description
+
+```
+Cửu Chương Vui giúp học sinh tiểu học ôn và thuộc bảng nhân từ 1 đến 9 qua những lượt luyện ngắn, rõ ràng, dễ dùng.
+
+HỌC BẢNG NHÂN
+• 9 bảng nhân, mỗi bảng 10 phép tính chữ to, dễ đọc
+• Chạm vào từng phép tính để nghe đọc tiếng Việt
+• Giải thích bằng hình chấm tròn: "4 × 3 nghĩa là 4 được lấy 3 lần"
+• Che kết quả để tự kiểm tra, hoặc nghe đọc cả bảng
+
+LUYỆN TẬP MỖI LẦN MỘT CÂU
+• Chọn một hoặc nhiều bảng nhân
+• Hỏi lần lượt từ 1 đến 10 hoặc xáo trộn
+• 10, 20, 30 câu, mỗi phép một lần, hoặc luyện không giới hạn
+• Hai dạng câu hỏi: 5 × 3 = ? và 5 × ? = 15
+• Ba cách trả lời: chọn đáp án, tự bấm số, hoặc nói đáp án
+• Đồng hồ đếm giờ cho mỗi câu (tuỳ chọn)
+• Trả lời sai thì làm lại đến khi đúng, có gợi ý từ lần sai thứ hai
+• Câu sai được hỏi lại sau vài câu để nhớ lâu hơn
+
+THÀNH TÍCH
+• Sao cho từng bảng nhân
+• Bảng màu 90 phép tính cho biết phép nào đã thuộc, phép nào cần ôn thêm
+
+AN TÂM SỬ DỤNG
+• Miễn phí, không quảng cáo, không mua trong ứng dụng
+• Không cần tài khoản, không cần mạng
+• Không thu thập dữ liệu; tiến độ chỉ lưu trên máy
+```
+
+## What's New (1.0.0)
+
+```
+Phiên bản đầu tiên.
+```
+
+## Ghi chú cho người duyệt (App Review Notes)
+
+```
+Hello Apple Review Team,
+
+Thank you for reviewing "Cửu Chương Vui" — a free, offline app for practicing the multiplication tables 1–9, in Vietnamese.
+
+HOW TO TEST
+1. Home screen: tap "Học bảng" (Learn) → pick a table → tap any row to hear it read aloud and see a dot illustration.
+2. Home screen: tap "Luyện tập" (Practice) → choose tables and options → tap "Bắt đầu" (Start).
+3. Answer by choosing one of 4 answers (default), typing on the number pad, or speaking (optional "Nói" mode).
+4. A wrong answer shows "Chưa đúng, thử lại nhé!" (Not quite, try again) and the same question stays until it is answered correctly. Tap ✕ at any time to see the results.
+5. "Thành tích" (Achievements) shows progress for all 90 facts.
+
+KEY FACTS
+• No account, no sign-in, no in-app purchases, no ads
+• No analytics or third-party SDKs, no external links
+• No data collection; progress is stored only on the device
+• Works fully offline
+
+PERMISSIONS
+Microphone and Speech Recognition are requested ONLY if the user selects the optional "Nói" (speak the answer) mode in Practice settings. The recognized text is used only to check the spoken number and is never stored or transmitted by the app. All other modes work without any permission.
+
+AGE RATING 4+
+Elementary multiplication practice only; no objectionable content.
+
+Contact: tranhoanggia1987@gmail.com · +84 793 737 387
+Best regards,
+Trần Hoàng Gia
+```

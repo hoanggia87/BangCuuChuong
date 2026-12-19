@@ -9,7 +9,7 @@ enum AppAudio {
     /// Phát cả khi gạt im lặng (giọng đọc là nội dung học); trộn với nhạc app khác.
     static func activate() { configure() }
 
-    /// Bật/tắt chế độ thu âm (chỉ khi bé trả lời bằng giọng nói).
+    /// Bật/tắt chế độ thu âm (chỉ khi người học trả lời bằng giọng nói).
     static func useMicrophone(_ on: Bool) {
         wantsMic = on
         configure()
