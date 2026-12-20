@@ -55,17 +55,19 @@ LUYỆN TẬP MỖI LẦN MỘT CÂU
 THÀNH TÍCH
 • Sao cho từng bảng nhân
 • Bảng màu 90 phép tính cho biết phép nào đã thuộc, phép nào cần ôn thêm
+• Tự đồng bộ tiến độ giữa iPhone và iPad qua iCloud, không cần tạo tài khoản
 
 AN TÂM SỬ DỤNG
 • Miễn phí, không quảng cáo, không mua trong ứng dụng
 • Không cần tài khoản, không cần mạng
-• Không thu thập dữ liệu; tiến độ chỉ lưu trên máy
+• Không thu thập dữ liệu; tiến độ chỉ lưu trên máy và iCloud của bạn
 ```
 
-## What's New (1.0.0)
+## What's New
 
 ```
-Phiên bản đầu tiên.
+• Tiến độ học tự đồng bộ qua iCloud giữa iPhone và iPad dùng chung Apple ID, không cần tạo tài khoản.
+• Không đăng nhập iCloud thì vẫn lưu trên máy như trước.
 ```
 
 ## Ghi chú cho người duyệt (App Review Notes)
@@ -85,7 +87,7 @@ HOW TO TEST
 KEY FACTS
 • No account, no sign-in, no in-app purchases, no ads
 • No analytics or third-party SDKs, no external links
-• No data collection; progress is stored only on the device
+• No data collection; progress is stored on the device and synced via the user's own iCloud (Apple ID on the device) — the developer cannot access it
 • Works fully offline
 
 PERMISSIONS

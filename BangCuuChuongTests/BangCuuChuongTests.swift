@@ -221,7 +221,7 @@ struct SessionTests {
 struct ProgressTests {
     @Test func levelsAndStars() {
         let defaults = UserDefaults(suiteName: "test.\(UUID().uuidString)")!
-        let store = ProgressStore(defaults: defaults)
+        let store = ProgressStore(defaults: defaults, cloud: nil)
         let fact = Fact(table: 3, multiplier: 4)
         for _ in 0..<5 { store.record(fact, correct: true) }
         #expect(store.level(fact) == 3)
@@ -230,7 +230,7 @@ struct ProgressTests {
         #expect(store.stars(for: 3) == 0)
         for f in Fact.facts(of: 3) { for _ in 0..<3 { store.record(f, correct: true) } }
         #expect(store.stars(for: 3) == 3)
-        #expect(ProgressStore(defaults: defaults).stars(for: 3) == 3)
+        #expect(ProgressStore(defaults: defaults, cloud: nil).stars(for: 3) == 3)
         store.reset()
         #expect(store.totalStars == 0)
     }
@@ -251,5 +251,95 @@ struct VietnameseNumberTests {
     @Test func noNumber() {
         #expect(VietnameseNumber.lastNumber(in: "con không biết") == nil)
         #expect(VietnameseNumber.lastNumber(in: "") == nil)
+    }
+}
+
+// MARK: - Đồng bộ iCloud
+
+/// iCloud giả: các "máy" dùng chung một kho trong bộ nhớ.
+private final class FakeCloud: CloudKeyValueStore {
+    var store: [String: Any] = [:]
+    func data(forKey key: String) -> Data? { store[key] as? Data }
+    func set(_ value: Any?, forKey key: String) { store[key] = value }
+    func synchronize() -> Bool { true }
+}
+
+/// Đồng hồ giả để thứ tự cập nhật rõ ràng.
+@MainActor private final class Clock {
+    var t: Double = 1_800_000_000
+    func tick() -> Date { t += 10; return Date(timeIntervalSince1970: t) }
+}
+
+@MainActor
+struct SyncTests {
+    private func device(_ cloud: FakeCloud?, _ clock: Clock) -> ProgressStore {
+        ProgressStore(defaults: UserDefaults(suiteName: "sync.\(UUID().uuidString)")!, cloud: cloud, now: { clock.tick() })
+    }
+    private let a = Fact(table: 3, multiplier: 4)
+    private let b = Fact(table: 7, multiplier: 8)
+
+    @Test func mergeKeepsNewestPerFactAndDropsBeforeReset() {
+        let x = ProgressSnapshot(facts: ["3x4": .init(level: 3, updatedAt: 10), "7x8": .init(level: 1, updatedAt: 50)], resetAt: 0)
+        let y = ProgressSnapshot(facts: ["3x4": .init(level: 1, updatedAt: 20), "2x2": .init(level: 2, updatedAt: 5)], resetAt: 30)
+        let m = x.merged(with: y)
+        #expect(m.resetAt == 30)
+        #expect(m.levels == ["7x8": 1])
+        #expect(x.merged(with: y) == y.merged(with: x))
+    }
+
+    @Test func progressAppearsOnSecondDevice() {
+        let cloud = FakeCloud(), clock = Clock()
+        let ipad = device(cloud, clock)
+        for _ in 0..<3 { ipad.record(a, correct: true) }
+        let iphone = device(cloud, clock)
+        #expect(iphone.level(a) == 3)
+        iphone.record(a, correct: false)
+        ipad.pullFromCloud()
+        #expect(ipad.level(a) == 2)
+    }
+
+    @Test func concurrentChangesOnDifferentFactsAreBothKept() {
+        let cloud = FakeCloud(), clock = Clock()
+        let ipad = device(cloud, clock), iphone = device(cloud, clock)
+        ipad.record(a, correct: true)
+        iphone.record(b, correct: true)   // chưa kéo dữ liệu của iPad về
+        ipad.pullFromCloud()
+        #expect(ipad.level(a) == 1 && ipad.level(b) == 1)
+        #expect(iphone.level(a) == 1 && iphone.level(b) == 1)
+    }
+
+    @Test func resetSyncsButLaterProgressSurvives() {
+        let cloud = FakeCloud(), clock = Clock()
+        let ipad = device(cloud, clock), iphone = device(cloud, clock)
+        ipad.record(a, correct: true)
+        iphone.pullFromCloud()
+        iphone.reset()
+        iphone.record(b, correct: true)
+        ipad.pullFromCloud()
+        #expect(ipad.level(a) == 0)
+        #expect(ipad.level(b) == 1)
+        #expect(ipad.totalStars == 0)
+    }
+
+    @Test func legacyDataIsMigratedAndYieldsToNewerCloudData() {
+        let cloud = FakeCloud(), clock = Clock()
+        let other = device(cloud, clock)
+        other.record(a, correct: true)                       // máy khác: 3x4 = 1 (mới)
+        let defaults = UserDefaults(suiteName: "legacy.\(UUID().uuidString)")!
+        defaults.set(["3x4": 3, "7x8": 2], forKey: "factLevels.v1") // dữ liệu bản 1.0.0 trên máy này
+        let upgraded = ProgressStore(defaults: defaults, cloud: cloud, now: { clock.tick() })
+        #expect(upgraded.level(a) == 1)
+        #expect(upgraded.level(b) == 2)
+        #expect(defaults.object(forKey: "factLevels.v1") == nil)
+        other.pullFromCloud()
+        #expect(other.level(b) == 2)
+    }
+
+    @Test func worksWithoutICloud() {
+        let clock = Clock()
+        let defaults = UserDefaults(suiteName: "local.\(UUID().uuidString)")!
+        let store = ProgressStore(defaults: defaults, cloud: nil, now: { clock.tick() })
+        store.record(a, correct: true)
+        #expect(ProgressStore(defaults: defaults, cloud: nil).level(a) == 1)
     }
 }

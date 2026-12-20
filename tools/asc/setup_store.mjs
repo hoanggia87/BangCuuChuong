@@ -10,13 +10,14 @@ const block = heading => {
   const part = md.split(`## ${heading}`)[1];
   return part.split('```')[1].replace(/^\n/, '').trimEnd();
 };
-const VERSION = '1.0.0';
+const VERSION = readFileSync(`${root}project.yml`, 'utf8').match(/MARKETING_VERSION: "([\d.]+)"/)[1];
 const text = {
   subtitle: 'Học bảng nhân 1–9 thật vui',
   keywords: block('Keywords'),
   promo: block('Promotional Text'),
   description: block('Description'),
   notes: block('Ghi chú cho người duyệt'),
+  whatsNew: block("What's New"),
 };
 const site = 'https://hoanggia87.github.io/BangCuuChuong/';
 const step = (s) => console.log('•', s);
@@ -50,8 +51,15 @@ await api('PATCH', `/v1/ageRatingDeclarations/${ageId}`, { data: { type: 'ageRat
   socialMedia: false } } });
 step('Độ tuổi: 4+');
 
-// 3. Phiên bản + mô tả
-const ver = (await api('GET', `/v1/apps/${APP}/appStoreVersions?filter[appStoreState]=PREPARE_FOR_SUBMISSION,DEVELOPER_REJECTED,REJECTED`)).data[0];
+// 3. Phiên bản + mô tả (tạo phiên bản mới nếu bản trước đã lên store)
+const editable = 'PREPARE_FOR_SUBMISSION,DEVELOPER_REJECTED,REJECTED,METADATA_REJECTED';
+let ver = (await api('GET', `/v1/apps/${APP}/appStoreVersions?filter[appStoreState]=${editable}`)).data[0];
+if (!ver) {
+  ver = (await api('POST', '/v1/appStoreVersions', { data: { type: 'appStoreVersions', attributes: { platform: 'IOS', versionString: VERSION },
+    relationships: { app: { data: { type: 'apps', id: APP } } } } })).data;
+  step(`Tạo phiên bản mới ${VERSION}`);
+}
+const isFirstRelease = (await api('GET', `/v1/apps/${APP}/appStoreVersions?filter[appStoreState]=READY_FOR_SALE`)).data.length === 0;
 await api('PATCH', `/v1/appStoreVersions/${ver.id}`, { data: { type: 'appStoreVersions', id: ver.id,
   attributes: { versionString: VERSION, copyright: '2026 Tran Hoang Gia', releaseType: 'AFTER_APPROVAL' } } });
 step(`Phiên bản ${VERSION}, copyright, phát hành ngay khi được duyệt`);
@@ -59,7 +67,7 @@ step(`Phiên bản ${VERSION}, copyright, phát hành ngay khi được duyệt`
 const vloc = (await api('GET', `/v1/appStoreVersions/${ver.id}/appStoreVersionLocalizations`)).data.find(l => l.attributes.locale === 'vi');
 await api('PATCH', `/v1/appStoreVersionLocalizations/${vloc.id}`, { data: { type: 'appStoreVersionLocalizations', id: vloc.id, attributes: {
   description: text.description, keywords: text.keywords, promotionalText: text.promo,
-  supportUrl: `${site}support.html`, marketingUrl: site } } });
+  supportUrl: `${site}support.html`, marketingUrl: site, ...(isFirstRelease ? {} : { whatsNew: text.whatsNew }) } } });
 step('Mô tả, từ khoá, promo text, Support/Marketing URL');
 
 // 4. Thông tin cho người duyệt

@@ -49,7 +49,7 @@
    "applicationCategory": "EducationalApplication",
    "applicationSubCategory": "Toán tiểu học",
    "inLanguage": "vi",
-   "softwareVersion": "1.0.0",
+   "softwareVersion": "1.0.1",
    "isAccessibleForFree": true,
    "url": "https://hoanggia87.github.io/BangCuuChuong/",
    "downloadUrl": "https://apps.apple.com/vn/app/id6849432709",
@@ -85,6 +85,7 @@
     "3 cách trả lời: chọn đáp án, bấm số, nói đáp án",
     "Sai thì thử lại đến khi đúng, có gợi ý",
     "Thành tích 90 phép tính và 27 sao",
+    "Tự đồng bộ tiến độ giữa iPhone, iPad qua iCloud",
     "Không quảng cáo, không cần mạng, không thu thập dữ liệu"
    ],
    "author": {
@@ -130,6 +131,14 @@
      "acceptedAnswer": {
       "@type": "Answer",
       "text": "Không. Mở ứng dụng là dùng được ngay, kể cả khi không có mạng. Tiến độ học lưu trên chính thiết bị."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Tiến độ có đồng bộ giữa iPhone và iPad không?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Có. Tiến độ tự đồng bộ qua iCloud giữa các máy đăng nhập cùng Apple ID, không cần tạo tài khoản. Không đăng nhập iCloud thì vẫn lưu trên máy như bình thường."
      }
     },
     {
@@ -572,7 +581,7 @@ footer a:hover { opacity: 1; text-decoration: underline; }
     <div class="steps" style="margin-top:80px">
       <div class="panel step reveal"><div class="num">1</div><h3>Chọn bảng</h3><p>Bắt đầu từ bảng 2, bảng 5 rồi dần lên bảng 9. Chọn nhiều bảng cùng lúc khi đã quen.</p></div>
       <div class="panel step reveal d1"><div class="num">2</div><h3>Luyện 5 phút</h3><p>Một lượt 10 câu chỉ mất vài phút. Đúng liên tiếp được khen và bắn pháo giấy.</p></div>
-      <div class="panel step reveal d2"><div class="num">3</div><h3>Xem tiến bộ</h3><p>Mỗi phép tính chuyển dần từ kem sang cam rồi xanh khi đã thuộc. Gom đủ 27 sao!</p></div>
+      <div class="panel step reveal d2"><div class="num">3</div><h3>Xem tiến bộ</h3><p>Mỗi phép tính chuyển dần từ kem sang cam rồi xanh khi đã thuộc. Tiến độ tự đồng bộ giữa iPhone, iPad qua iCloud.</p></div>
     </div>
   </div>
 </section>
@@ -600,7 +609,7 @@ footer a:hover { opacity: 1; text-decoration: underline; }
       <div class="panel reveal"><svg viewBox="0 0 54 54"><circle cx="27" cy="27" r="24" fill="#2F8F68" stroke="#262B28" stroke-width="2.5"/><path d="M16 28 l8 8 l15 -17" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><h4>Không quảng cáo</h4><p>Không có quảng cáo nào chen vào giữa giờ học.</p></div>
       <div class="panel reveal d1"><svg viewBox="0 0 54 54"><circle cx="27" cy="27" r="24" fill="#2F8F68" stroke="#262B28" stroke-width="2.5"/><path d="M16 28 l8 8 l15 -17" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><h4>Miễn phí hoàn toàn</h4><p>Không mua trong ứng dụng, không gói trả phí.</p></div>
       <div class="panel reveal d2"><svg viewBox="0 0 54 54"><circle cx="27" cy="27" r="24" fill="#2F8F68" stroke="#262B28" stroke-width="2.5"/><path d="M16 28 l8 8 l15 -17" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><h4>Không cần mạng</h4><p>Dùng được mọi lúc, kể cả trên xe hay khi đi xa.</p></div>
-      <div class="panel reveal d3"><svg viewBox="0 0 54 54"><circle cx="27" cy="27" r="24" fill="#2F8F68" stroke="#262B28" stroke-width="2.5"/><path d="M16 28 l8 8 l15 -17" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><h4>Không thu thập dữ liệu</h4><p>Không tài khoản, tiến độ chỉ lưu trên máy. <a href="privacy.html">Xem chi tiết</a>.</p></div>
+      <div class="panel reveal d3"><svg viewBox="0 0 54 54"><circle cx="27" cy="27" r="24" fill="#2F8F68" stroke="#262B28" stroke-width="2.5"/><path d="M16 28 l8 8 l15 -17" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><h4>Không thu thập dữ liệu</h4><p>Không tài khoản; tiến độ lưu trên máy và iCloud của bạn. <a href="privacy.html">Xem chi tiết</a>.</p></div>
     </div>
   </div>
 </section>
@@ -615,6 +624,7 @@ footer a:hover { opacity: 1; text-decoration: underline; }
       <details class="panel reveal"><summary>Ứng dụng có miễn phí không?</summary><p>Có. Cửu Chương Vui miễn phí hoàn toàn, không quảng cáo, không mua trong ứng dụng và không cần tài khoản.</p></details>
       <details class="panel reveal"><summary>Ứng dụng dành cho lứa tuổi nào?</summary><p>Phù hợp học sinh lớp 2–3 đang học bảng nhân, và lớp 4–5 muốn ôn lại cho nhanh, chắc.</p></details>
       <details class="panel reveal"><summary>Có cần tạo tài khoản hay kết nối mạng không?</summary><p>Không. Mở ứng dụng là dùng được ngay, kể cả khi không có mạng. Tiến độ học lưu trên chính thiết bị.</p></details>
+      <details class="panel reveal"><summary>Tiến độ có đồng bộ giữa iPhone và iPad không?</summary><p>Có. Tiến độ tự đồng bộ qua iCloud giữa các máy đăng nhập cùng Apple ID, không cần tạo tài khoản. Không đăng nhập iCloud thì vẫn lưu trên máy như bình thường.</p></details>
       <details class="panel reveal"><summary>Chế độ "Nói đáp án" hoạt động thế nào?</summary><p>Phụ huynh bật trong mục Luyện tập. Lần đầu máy hỏi quyền micro. Ứng dụng dùng nhận dạng giọng nói tiếng Việt của iOS và chỉ lấy con số để chấm, không ghi âm, không lưu lại.</p></details>
       <details class="panel reveal"><summary>Ứng dụng chạy trên máy nào?</summary><p>iPhone và iPad chạy iOS 17 trở lên. Tải miễn phí trên <a href="https://apps.apple.com/vn/app/id6849432709">App Store</a>.</p></details>
       <details class="panel reveal"><summary>Muốn góp ý hoặc báo lỗi thì liên hệ ở đâu?</summary><p>Gửi email về <a href="mailto:tranhoanggia1987@gmail.com">tranhoanggia1987@gmail.com</a> hoặc xem trang <a href="support.html">Hỗ trợ</a>.</p></details>
@@ -639,7 +649,7 @@ footer a:hover { opacity: 1; text-decoration: underline; }
         <div><dt>Giá</dt><dd>Miễn phí</dd></div>
         <div><dt>Thiết bị</dt><dd>iPhone, iPad (iOS 17+)</dd></div>
         <div><dt>Ngôn ngữ</dt><dd>Tiếng Việt</dd></div>
-        <div><dt>Phiên bản</dt><dd>1.0.0</dd></div>
+        <div><dt>Phiên bản</dt><dd>1.0.1</dd></div>
         <div><dt>Danh mục</dt><dd>Giáo dục</dd></div>
         <div><dt>Nhà phát triển</dt><dd>Trần Hoàng Gia</dd></div>
       </dl>
