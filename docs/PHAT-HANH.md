@@ -16,7 +16,7 @@ Guideline 2.3.8: app không nằm trong mục Kids thì **không dùng chữ "b�
 5. [x] Upload build: `sh tools/release_testflight.sh` (archive + ký + upload bằng API key, mã key/issuer ở `~/.appstoreconnect/asc.env`).
 6. [x] Điền metadata, danh mục, độ tuổi, giá, ảnh chụp (có thể làm qua API), App Privacy "Data Not Collected" (chỉ làm được trên web).
 7. [x] Thử TestFlight trên máy thật: âm thanh, giọng đọc, chế độ "Nói" (11–19, số tròn chục, "hai tư"), xoay iPad.
-8. [x] Submit for Review: 1.0.0 (build 202612191144) nộp 2026-12-19, phát hành tự động khi được duyệt.
+8. [x] Submit for Review: 1.0.0 (build 202612191144) nộp 2026-12-19, phát hành tự động khi được duyệt. **Đã lên App Store** (READY_FOR_SALE): https://apps.apple.com/vn/app/id6849432709
 
 Lần đầu nộp bị chặn vì thiếu App Privacy (Publish) và 2 biểu mẫu App Compliance mới (bảo mật, AI) — chỉ điền được trên web.
 
