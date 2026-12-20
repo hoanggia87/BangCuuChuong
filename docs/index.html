@@ -1,21 +1,706 @@
 <!doctype html>
 <html lang="vi">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cửu Chương Vui – Học bảng nhân thật vui</title>
-<link rel="stylesheet" href="style.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cửu Chương Vui – Học bảng nhân 1–9 thật vui</title>
+<meta name="description" content="Ứng dụng iPhone, iPad giúp học sinh tiểu học ôn bảng nhân 1–9: nghe đọc, hình minh hoạ, luyện mỗi lần một phép tính. Miễn phí, không quảng cáo, không cần mạng.">
+<meta name="apple-itunes-app" content="app-id=6849432709">
+<meta property="og:title" content="Cửu Chương Vui – Học bảng nhân 1–9 thật vui">
+<meta property="og:description" content="Ôn bảng nhân 1–9 trên iPhone, iPad. Miễn phí, không quảng cáo, không cần mạng.">
+<meta property="og:image" content="https://hoanggia87.github.io/BangCuuChuong/img/iphone-1.jpg">
+<meta property="og:type" content="website">
+<link rel="icon" href="icon.png">
+<style>
+:root {
+  --sun: #F9B442; --sun-light: #FCC86A; --cream: #FFF8EC; --cream-dark: #F1E6D1;
+  --ink: #262B28; --soft: #5D625F; --green: #2F8F68; --green-dark: #226F50; --title: #2B6E4E;
+  --orange: #F39C2C; --orange-dark: #C97A16; --orange-soft: #FCE3BD; --ochre: #C08A2B; --coral: #E4573D; --gold: #F2A21B;
+  --r: 26px; --line: 2.5px solid var(--ink);
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; overflow-x: hidden; }
+body {
+  margin: 0; color: var(--ink); background: var(--sun); overflow-x: clip;
+  font-family: ui-rounded, "SF Pro Rounded", "Nunito", -apple-system, system-ui, sans-serif;
+}
+img { max-width: 100%; display: block; }
+a { color: inherit; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 22px; }
+section { position: relative; padding: 84px 0; }
+header.hero { overflow: hidden; }
+section { overflow-x: clip; }
+.btn { white-space: nowrap; }
+@media (max-width: 420px) { .brand { font-size: 17px; } .brand img { width: 36px; height: 36px; } }
+
+/* ---------- Chữ tiêu đề xanh viền trắng ---------- */
+.title {
+  font-weight: 900; color: var(--title); line-height: 1.08; margin: 0;
+  text-shadow: 3px 0 #fff, -3px 0 #fff, 0 3px #fff, 0 -3px #fff, 2px 2px #fff, -2px -2px #fff, 2px -2px #fff, -2px 2px #fff, 0 8px 0 rgba(38,43,40,.12);
+}
+.title.dark { color: var(--ink); }
+.section-title { font-size: clamp(30px, 4.6vw, 48px); text-align: center; }
+.lead { color: var(--ink); opacity: .85; font-size: 19px; line-height: 1.6; text-align: center; max-width: 640px; margin: 16px auto 0; }
+
+/* ---------- Thanh trên ---------- */
+nav {
+  position: sticky; top: 0; z-index: 50; transition: background .3s, box-shadow .3s;
+}
+nav.scrolled { background: rgba(249,180,66,.92); backdrop-filter: blur(10px); box-shadow: 0 2px 0 rgba(38,43,40,.12); }
+nav .wrap { display: flex; align-items: center; gap: 18px; height: 72px; }
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 900; font-size: 20px; }
+.brand img { width: 42px; height: 42px; border-radius: 11px; border: 2px solid var(--ink); }
+nav .links { margin-left: auto; display: flex; gap: 22px; font-weight: 800; }
+nav .links a { text-decoration: none; opacity: .85; }
+nav .links a:hover { opacity: 1; text-decoration: underline; text-underline-offset: 5px; }
+@media (max-width: 760px) { nav .links { display: none; } }
+
+/* ---------- Nút ---------- */
+.btn {
+  --c: var(--green); --e: var(--green-dark);
+  display: inline-flex; align-items: center; gap: 10px; text-decoration: none; cursor: pointer;
+  font: inherit; font-weight: 900; font-size: 19px; color: #fff; background: var(--c);
+  border: var(--line); border-radius: 999px; padding: 14px 26px;
+  box-shadow: 0 6px 0 var(--ink); transition: transform .12s, box-shadow .12s;
+}
+.btn:hover { transform: translateY(-2px); box-shadow: 0 8px 0 var(--ink); }
+.btn:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--ink); }
+.btn.small { font-size: 16px; padding: 10px 18px; box-shadow: 0 4px 0 var(--ink); }
+.btn.plain { --c: var(--cream); color: var(--ink); }
+.badge-store { display: inline-block; transition: transform .15s; text-decoration: none; }
+.badge-store:hover { transform: scale(1.05) rotate(-2deg); }
+.store-btn {
+  display: inline-flex; flex-direction: column; justify-content: center; height: 62px; padding: 0 26px; border-radius: 16px;
+  background: #111; color: #fff; font-weight: 900; font-size: 24px; line-height: 1.05; text-align: left;
+  border: 2.5px solid var(--ink); box-shadow: 0 6px 0 var(--ink);
+}
+.store-btn small { font-size: 13px; font-weight: 700; opacity: .85; }
+
+/* ---------- Hero ---------- */
+.hero { padding: 40px 0 110px; }
+.hero .wrap { display: grid; grid-template-columns: 1.1fr .9fr; gap: 40px; align-items: center; }
+@media (max-width: 900px) { .hero .wrap { grid-template-columns: 1fr; text-align: center; } }
+.hero h1 { font-size: clamp(46px, 7.4vw, 86px); }
+.hero h1 .wave .w { display: inline-block; white-space: nowrap; }
+.hero h1 .wave .w span { display: inline-block; animation: wave 2.4s ease-in-out infinite; }
+@keyframes wave { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(-14px); } }
+.hero .sub { font-size: clamp(19px, 2.2vw, 23px); line-height: 1.55; margin: 22px 0 28px; max-width: 560px; }
+@media (max-width: 900px) { .hero .sub { margin-left: auto; margin-right: auto; } }
+.cta-row { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+@media (max-width: 900px) { .cta-row { justify-content: center; } }
+.chips { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 26px; }
+@media (max-width: 900px) { .chips { justify-content: center; } }
+.chip { background: var(--cream); border: 2px solid var(--ink); border-radius: 999px; padding: 8px 15px; font-weight: 800; font-size: 15px; }
+.chip b { color: var(--green); }
+
+/* Số bay lơ lửng */
+.floaters { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+.floaters span {
+  position: absolute; font-weight: 900; color: #fff; opacity: .55;
+  animation: float var(--d, 7s) ease-in-out infinite; animation-delay: var(--delay, 0s);
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0) rotate(var(--rot, 0deg)); }
+  50% { transform: translateY(-26px) rotate(calc(var(--rot, 0deg) * -1)); }
+}
+.blob { position: absolute; border-radius: 50%; background: var(--sun-light); z-index: 0; }
+.hero .wrap, section .wrap { position: relative; z-index: 1; }
+
+/* Khung điện thoại */
+.phone {
+  position: relative; width: min(330px, 78vw); aspect-ratio: 1320 / 2868; margin: 0 auto;
+  border: 10px solid var(--ink); border-radius: 48px; background: var(--ink); overflow: hidden;
+  box-shadow: 14px 18px 0 rgba(38,43,40,.18);
+}
+.phone img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 38px; }
+.hero .phone { transform: rotate(4deg); transition: transform .4s; animation: bob 5s ease-in-out infinite; }
+.hero .phone:hover { transform: rotate(0deg) scale(1.02); }
+@keyframes bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -12px; } }
+.slides img { opacity: 0; transition: opacity .8s; }
+.slides img.on { opacity: 1; }
+.sticker {
+  position: absolute; z-index: 2; background: var(--cream); border: var(--line); border-radius: 18px;
+  padding: 10px 14px; font-weight: 900; box-shadow: 0 5px 0 var(--ink); animation: bob 4s ease-in-out infinite;
+}
+.sticker.s1 { left: -10px; top: 16%; transform: rotate(-8deg); }
+.sticker.s2 { right: -16px; bottom: 18%; transform: rotate(6deg); animation-delay: -2s; }
+.sticker .eq { font-size: 24px; } .sticker .eq i { color: var(--green); font-style: normal; }
+.sticker .ok { display: inline-block; background: var(--green); color: #fff; border-radius: 10px; padding: 0 8px; }
+.hero-phone { position: relative; max-width: 380px; margin: 0 auto; }
+
+/* Đường lượn chia phần */
+.wave-top { position: absolute; top: -1px; left: 0; width: 100%; height: 60px; }
+
+/* ---------- Khung kem ---------- */
+.panel { background: var(--cream); border: var(--line); border-radius: var(--r); }
+.cream-band { background: var(--cream); }
+.cream-band .title { text-shadow: 0 6px 0 rgba(38,43,40,.08); }
+
+/* ---------- Trò chơi thử ---------- */
+.game { max-width: 620px; margin: 40px auto 0; padding: 22px; position: relative; box-shadow: 0 10px 0 rgba(38,43,40,.15); }
+.game-head { display: flex; align-items: center; gap: 12px; font-weight: 900; }
+.game-head .bar { flex: 1; height: 10px; border-radius: 99px; background: var(--cream-dark); overflow: hidden; }
+.game-head .bar i { display: block; height: 100%; width: 0; background: var(--green); border-radius: 99px; transition: width .4s; }
+.equation { display: flex; justify-content: center; align-items: center; gap: 14px; font-weight: 900; font-size: clamp(54px, 11vw, 84px); margin: 26px 0 8px; }
+.equation .op { color: var(--green); }
+.slot {
+  min-width: 1.5em; text-align: center; padding: 0 .12em; border-radius: 18px; color: var(--ochre);
+  background: rgba(252,227,189,.5); border: 3px dashed var(--ochre); transition: all .25s;
+}
+.slot.done { background: var(--green); color: #fff; border: 3px solid var(--green); }
+.feedback { min-height: 70px; text-align: center; font-weight: 900; font-size: 22px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
+.feedback.good { color: var(--green); } .feedback.bad { color: var(--coral); }
+.dots { display: inline-flex; flex-direction: column; gap: 5px; background: #fff; padding: 8px 10px; border-radius: 12px; }
+.dots div { display: flex; gap: 5px; } .dots i { width: 12px; height: 12px; border-radius: 50%; background: var(--green); }
+.dots div:nth-child(even) i { background: var(--orange); }
+.choices { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 12px; }
+.choice {
+  font: inherit; font-weight: 900; font-size: 34px; color: var(--ink); background: #fff; cursor: pointer;
+  border: 2px solid rgba(38,43,40,.25); border-radius: 999px; padding: 14px 0;
+  box-shadow: 0 5px 0 var(--cream-dark); transition: transform .1s, box-shadow .1s, background .2s;
+}
+.choice:hover { transform: translateY(-2px); }
+.choice:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--cream-dark); }
+.choice.right { background: var(--green); color: #fff; border-color: var(--green-dark); box-shadow: 0 5px 0 var(--green-dark); }
+.choice.wrong { background: #FADCD4; color: var(--coral); border-color: var(--coral); text-decoration: line-through; pointer-events: none; }
+.choice:disabled { cursor: default; }
+.shake { animation: shake .45s; }
+@keyframes shake { 20%, 60% { transform: translateX(-12px); } 40%, 80% { transform: translateX(12px); } }
+.pop { animation: pop .45s; }
+@keyframes pop { 0% { transform: scale(1); } 40% { transform: scale(1.12); } 100% { transform: scale(1); } }
+.game-end { text-align: center; padding: 20px 0 6px; }
+.stars { display: flex; justify-content: center; gap: 10px; margin: 14px 0 18px; }
+.stars svg { width: 58px; height: 58px; fill: rgba(38,43,40,.12); transition: fill .3s, transform .3s; }
+.stars svg.lit { fill: var(--gold); transform: scale(1.12) rotate(-6deg); }
+.game-tools { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; font-weight: 800; font-size: 14px; color: var(--soft); }
+.game-tools button { font: inherit; background: none; border: 2px solid rgba(38,43,40,.3); border-radius: 99px; padding: 6px 12px; cursor: pointer; color: var(--ink); }
+.pick { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.pick button { font: inherit; font-weight: 900; width: 38px; height: 38px; border-radius: 50%; border: 2px solid rgba(38,43,40,.25); background: #fff; cursor: pointer; }
+.pick button.on { background: var(--green); color: #fff; border-color: var(--green-dark); }
+
+/* ---------- Tính năng ---------- */
+.features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin-top: 46px; }
+@media (max-width: 900px) { .features { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 600px) { .features { grid-template-columns: 1fr; } }
+.feature { padding: 24px; transition: transform .25s, box-shadow .25s; box-shadow: 0 6px 0 rgba(38,43,40,.12); }
+.feature:hover { transform: translateY(-6px) rotate(-1deg); box-shadow: 0 12px 0 rgba(38,43,40,.15); }
+.feature h3 { margin: 16px 0 8px; font-size: 22px; font-weight: 900; }
+.feature p { margin: 0; color: var(--soft); line-height: 1.6; font-size: 16px; }
+.art { height: 92px; display: flex; align-items: center; justify-content: flex-start; }
+.art svg { height: 92px; width: auto; }
+
+/* ---------- Thư viện ảnh ---------- */
+.gallery { display: flex; gap: 26px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 30px 22px 34px; margin-top: 20px; scrollbar-width: thin; }
+.gallery figure { flex: 0 0 auto; margin: 0; scroll-snap-align: center; text-align: center; }
+.gallery .phone { width: 240px; transition: transform .3s; }
+.gallery figure:nth-child(odd) .phone { transform: rotate(-2deg); }
+.gallery figure:nth-child(even) .phone { transform: rotate(2deg); }
+.gallery figure:hover .phone { transform: rotate(0) translateY(-8px); }
+.gallery figcaption { margin-top: 18px; font-weight: 900; font-size: 17px; }
+.gallery figcaption small { display: block; font-weight: 700; color: var(--soft); margin-top: 3px; font-size: 14px; }
+.ipads { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; margin-top: 30px; }
+@media (max-width: 800px) { .ipads { grid-template-columns: 1fr; max-width: 420px; margin-left: auto; margin-right: auto; } }
+.tablet { border: 10px solid var(--ink); border-radius: 30px; overflow: hidden; background: var(--ink); box-shadow: 10px 12px 0 rgba(38,43,40,.15); transition: transform .3s; }
+.tablet img { border-radius: 20px; }
+.tablet:hover { transform: translateY(-6px) rotate(-1deg); }
+
+/* ---------- Các bước ---------- */
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin-top: 46px; counter-reset: step; }
+@media (max-width: 800px) { .steps { grid-template-columns: 1fr; } }
+.step { padding: 26px; text-align: center; }
+.step .num {
+  width: 64px; height: 64px; margin: -58px auto 12px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--green); color: #fff; font-size: 30px; font-weight: 900; border: var(--line); box-shadow: 0 5px 0 var(--ink);
+}
+.step h3 { margin: 6px 0; font-size: 22px; font-weight: 900; }
+.step p { margin: 0; color: var(--soft); line-height: 1.6; }
+
+/* ---------- Đánh giá ---------- */
+.reviews { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin-top: 46px; }
+@media (max-width: 900px) { .reviews { grid-template-columns: 1fr; } }
+.review { padding: 24px; position: relative; }
+.review::before { content: "“"; position: absolute; top: -18px; left: 18px; font-size: 90px; line-height: 1; color: var(--green); font-weight: 900; }
+.review p { margin: 18px 0 16px; line-height: 1.65; font-size: 17px; }
+.review .who { font-weight: 900; } .review .who small { display: block; color: var(--soft); font-weight: 700; }
+.review-cta { max-width: 640px; margin: 40px auto 0; padding: 30px; text-align: center; }
+.review-cta p { color: var(--soft); line-height: 1.6; font-size: 18px; margin: 10px 0 22px; }
+
+/* ---------- Phụ huynh ---------- */
+.trust { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-top: 40px; }
+@media (max-width: 900px) { .trust { grid-template-columns: repeat(2, 1fr); } }
+.trust .panel { padding: 22px 18px; text-align: center; }
+.trust svg { width: 54px; height: 54px; }
+.trust h4 { margin: 10px 0 6px; font-size: 19px; font-weight: 900; }
+.trust p { margin: 0; color: var(--soft); font-size: 15px; line-height: 1.5; }
+
+/* ---------- Hỏi đáp ---------- */
+.faq { max-width: 760px; margin: 40px auto 0; display: grid; gap: 14px; }
+.faq details { padding: 18px 22px; cursor: pointer; }
+.faq summary { font-weight: 900; font-size: 18px; list-style: none; display: flex; justify-content: space-between; gap: 12px; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; color: var(--green); font-size: 26px; line-height: 1; transition: transform .25s; }
+.faq details[open] summary::after { transform: rotate(45deg); }
+.faq details p { color: var(--soft); line-height: 1.65; margin: 12px 0 2px; }
+
+/* ---------- Kêu gọi tải ---------- */
+.final { text-align: center; padding: 90px 0 110px; }
+.final .panel { padding: 46px 26px; max-width: 760px; margin: 0 auto; box-shadow: 0 12px 0 rgba(38,43,40,.15); }
+.final img.icon { width: 110px; height: 110px; border-radius: 26px; border: var(--line); margin: 0 auto 18px; animation: bob 3.5s ease-in-out infinite; }
+
+footer { background: var(--ink); color: #fff; padding: 34px 0; font-weight: 700; }
+footer .wrap { display: flex; gap: 22px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+footer a { color: #fff; opacity: .85; text-decoration: none; margin-right: 18px; }
+footer a:hover { opacity: 1; text-decoration: underline; }
+
+/* ---------- Hiện dần khi cuộn ---------- */
+.reveal { opacity: 0; transform: translateY(36px) scale(.98); transition: opacity .7s ease, transform .7s cubic-bezier(.2,.8,.2,1.2); }
+.reveal.in { opacity: 1; transform: none; }
+.reveal.d1 { transition-delay: .1s; } .reveal.d2 { transition-delay: .2s; } .reveal.d3 { transition-delay: .3s; }
+
+#confetti { position: fixed; inset: 0; pointer-events: none; z-index: 100; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .reveal { opacity: 1; transform: none; }
+}
+</style>
 </head>
-<body><div class="container">
-<img class="icon" src="icon.png" alt="Biểu tượng Cửu Chương Vui">
-<h1>Cửu Chương Vui</h1>
-<div class="card">
-  <p>Ứng dụng giúp học sinh tiểu học ôn bảng nhân từ 1 đến 9: học từng bảng có giọng đọc và hình minh hoạ, luyện tập mỗi lần một phép tính, sai thì thử lại đến khi đúng.</p>
-  <p>Miễn phí, không quảng cáo, không mua trong ứng dụng, không cần mạng, không thu thập dữ liệu.</p>
-</div>
-<div class="card links">
-  <a href="https://apps.apple.com/vn/app/id6849432709">Tải trên App Store</a>
-  <a href="privacy.html">Chính sách quyền riêng tư</a>
-  <a href="support.html">Hỗ trợ</a>
-</div>
-</div></body>
+<body>
+<canvas id="confetti"></canvas>
+
+<nav id="nav">
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="icon.png" alt="">Cửu Chương Vui</a>
+    <div class="links">
+      <a href="#thu-ngay">Thử ngay</a>
+      <a href="#tinh-nang">Tính năng</a>
+      <a href="#hinh-anh">Hình ảnh</a>
+      <a href="#hoi-dap">Hỏi đáp</a>
+    </div>
+    <a class="btn small" href="https://apps.apple.com/vn/app/id6849432709">Tải miễn phí</a>
+  </div>
+</nav>
+
+<!-- ================= HERO ================= -->
+<header class="hero" id="top">
+  <div class="floaters" id="floaters"></div>
+  <div class="blob" style="width:520px;height:520px;right:-160px;top:-140px"></div>
+  <div class="blob" style="width:380px;height:380px;left:-160px;bottom:-120px;opacity:.7"></div>
+  <div class="wrap">
+    <div>
+      <h1 class="title"><span class="wave" data-text="Học bảng nhân"></span><br><span style="color:var(--ink)">thật vui!</span></h1>
+      <p class="sub">Cửu Chương Vui giúp học sinh tiểu học thuộc bảng nhân từ 1 đến 9: nghe đọc từng phép tính, xem hình chấm tròn dễ hiểu, rồi luyện mỗi lần một câu. Sai thì thử lại, đúng thì được khen.</p>
+      <div class="cta-row">
+        <a class="badge-store" href="https://apps.apple.com/vn/app/id6849432709" aria-label="Tải trên App Store">
+          <span class="store-btn"><small>Tải về trên</small>App Store</span>
+        </a>
+        <a class="btn plain" href="#thu-ngay">Chơi thử trên web</a>
+      </div>
+      <div class="chips">
+        <span class="chip"><b>Miễn phí</b> 100%</span>
+        <span class="chip">Không quảng cáo</span>
+        <span class="chip">Không cần mạng</span>
+        <span class="chip">iPhone &amp; iPad</span>
+      </div>
+    </div>
+    <div class="hero-phone">
+      <div class="phone slides" id="heroSlides">
+        <img class="on" src="img/iphone-1.jpg" alt="Màn hình trang chủ Cửu Chương Vui">
+        <img src="img/iphone-2.jpg" alt="Màn hình luyện tập: 6 × 7 = ?" loading="lazy">
+        <img src="img/iphone-4.jpg" alt="Màn hình học bảng nhân 4 với hình chấm tròn" loading="lazy">
+        <img src="img/iphone-6.jpg" alt="Màn hình thành tích 90 phép tính" loading="lazy">
+      </div>
+      <div class="sticker s1"><span class="eq">7 <i>×</i> 8 = <span class="ok">56</span></span></div>
+      <div class="sticker s2">Đúng 10 câu liền!</div>
+    </div>
+  </div>
+</header>
+
+<!-- ================= THỬ NGAY ================= -->
+<section class="cream-band" id="thu-ngay">
+  <svg class="wave-top" viewBox="0 0 1440 60" preserveAspectRatio="none"><path d="M0,0 L1440,0 L1440,20 C1200,60 960,0 720,24 C480,48 240,10 0,34 Z" fill="#F9B442"/></svg>
+  <div class="wrap">
+    <h2 class="title section-title reveal">Thử một ván ngay nhé!</h2>
+    <p class="lead reveal d1">Chọn bảng nhân rồi trả lời 10 câu. Đây là bản rút gọn trên web; app thật còn có nghe đọc, bấm số và trả lời bằng giọng nói.</p>
+    <div class="panel game reveal d2" id="game">
+      <div class="pick" id="pick" aria-label="Chọn bảng nhân"></div>
+      <div id="play">
+        <div class="game-head" style="margin-top:18px">
+          <span id="gTable">Bảng nhân 2</span>
+          <div class="bar"><i id="gBar"></i></div>
+          <span id="gCount">1/10</span>
+        </div>
+        <div class="equation" id="gEq" aria-live="polite"></div>
+        <div class="feedback" id="gFb">Chọn đáp án đúng nhé!</div>
+        <div class="choices" id="gChoices"></div>
+      </div>
+      <div class="game-end" id="gEnd" hidden>
+        <h3 class="title" style="font-size:36px" id="gEndTitle">Giỏi lắm!</h3>
+        <div class="stars" id="gStars"></div>
+        <p style="color:var(--soft);font-weight:700;font-size:18px" id="gEndText"></p>
+        <div class="cta-row" style="justify-content:center;margin-top:18px">
+          <button class="btn" id="gAgain">Chơi lại</button>
+          <a class="btn plain" href="https://apps.apple.com/vn/app/id6849432709">Tải app đầy đủ</a>
+        </div>
+      </div>
+      <div class="game-tools">
+        <span>Đúng ngay: <b id="gScore">0</b> · Liên tiếp: <b id="gStreak">0</b></span>
+        <button id="gSound" aria-pressed="true">Âm thanh: Bật</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= TÍNH NĂNG ================= -->
+<section id="tinh-nang">
+  <div class="floaters" data-count="10"></div>
+  <div class="wrap">
+    <h2 class="title section-title reveal">Mọi thứ để thuộc bảng nhân</h2>
+    <p class="lead reveal d1">Học hiểu trước, luyện sau, xem tiến bộ mỗi ngày.</p>
+    <div class="features">
+      <article class="panel feature reveal">
+        <div class="art"><svg viewBox="0 0 150 92"><rect x="4" y="10" width="142" height="72" rx="18" fill="#fff" stroke="#262B28" stroke-width="3"/><text x="22" y="58" font-size="34" font-weight="900" fill="#262B28" font-family="ui-rounded, sans-serif">5</text><text x="48" y="58" font-size="34" font-weight="900" fill="#2F8F68" font-family="ui-rounded, sans-serif">×</text><text x="74" y="58" font-size="34" font-weight="900" fill="#262B28" font-family="ui-rounded, sans-serif">3</text><path d="M112 34 l10 -8 v40 l-10 -8 h-8 v-24 z" fill="#2F8F68"/><path d="M128 34 q8 12 0 24" stroke="#2F8F68" stroke-width="4" fill="none" stroke-linecap="round"/></svg></div>
+        <h3>Học từng bảng</h3>
+        <p>9 bảng nhân chữ to, chạm từng dòng để nghe đọc tiếng Việt. Có nút che kết quả để tự kiểm tra và nút đọc cả bảng.</p>
+      </article>
+      <article class="panel feature reveal d1">
+        <div class="art"><svg viewBox="0 0 150 92"><g id="dotrow"><circle cx="14" cy="18" r="9" fill="#2F8F68"/><circle cx="38" cy="18" r="9" fill="#2F8F68"/><circle cx="62" cy="18" r="9" fill="#2F8F68"/><circle cx="86" cy="18" r="9" fill="#2F8F68"/></g><g fill="#F39C2C"><circle cx="14" cy="46" r="9"/><circle cx="38" cy="46" r="9"/><circle cx="62" cy="46" r="9"/><circle cx="86" cy="46" r="9"/></g><g fill="#2F8F68"><circle cx="14" cy="74" r="9"/><circle cx="38" cy="74" r="9"/><circle cx="62" cy="74" r="9"/><circle cx="86" cy="74" r="9"/></g><text x="104" y="56" font-size="26" font-weight="900" fill="#262B28" font-family="ui-rounded, sans-serif">=12</text></svg></div>
+        <h3>Hiểu bằng hình chấm</h3>
+        <p>"4 × 3 nghĩa là 4 được lấy 3 lần": mỗi phép tính có phép cộng lặp lại và hình chấm tròn xanh, cam minh hoạ.</p>
+      </article>
+      <article class="panel feature reveal d2">
+        <div class="art"><svg viewBox="0 0 150 92"><text x="2" y="60" font-size="38" font-weight="900" fill="#262B28" font-family="ui-rounded, sans-serif">6</text><text x="30" y="60" font-size="38" font-weight="900" fill="#2F8F68" font-family="ui-rounded, sans-serif">×</text><text x="58" y="60" font-size="38" font-weight="900" fill="#262B28" font-family="ui-rounded, sans-serif">7</text><rect x="90" y="18" width="56" height="56" rx="14" fill="#FCE3BD" stroke="#C08A2B" stroke-width="3" stroke-dasharray="8 6"/><text x="106" y="60" font-size="36" font-weight="900" fill="#C08A2B" font-family="ui-rounded, sans-serif">?</text></svg></div>
+        <h3>Mỗi lần một câu</h3>
+        <p>Chọn một hay nhiều bảng, hỏi lần lượt hoặc xáo trộn, 10–30 câu hoặc không giới hạn, có đồng hồ nếu muốn thử thách.</p>
+      </article>
+      <article class="panel feature reveal">
+        <div class="art"><svg viewBox="0 0 150 92"><rect x="2" y="8" width="66" height="34" rx="17" fill="#fff" stroke="#262B28" stroke-opacity=".3" stroke-width="2.5"/><text x="24" y="33" font-size="20" font-weight="900" fill="#262B28" font-family="ui-rounded, sans-serif">42</text><rect x="80" y="8" width="66" height="34" rx="17" fill="#2F8F68"/><text x="96" y="33" font-size="20" font-weight="900" fill="#fff" font-family="ui-rounded, sans-serif">56 ✓</text><rect x="2" y="52" width="66" height="34" rx="17" fill="#fff" stroke="#262B28" stroke-opacity=".3" stroke-width="2.5"/><text x="24" y="77" font-size="20" font-weight="900" fill="#262B28" font-family="ui-rounded, sans-serif">48</text><circle cx="113" cy="69" r="20" fill="#2F8F68" stroke="#262B28" stroke-width="2.5"/><rect x="107" y="56" width="12" height="18" rx="6" fill="#fff"/><path d="M102 68 q11 14 22 0 M113 78 v6" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></svg></div>
+        <h3>3 cách trả lời</h3>
+        <p>Chọn 1 trong 4 đáp án, tự bấm số, hoặc nói đáp án thành tiếng: app nghe được cả "hai mươi tư" lẫn "bốn lăm".</p>
+      </article>
+      <article class="panel feature reveal d1">
+        <div class="art"><svg viewBox="0 0 150 92"><rect x="2" y="10" width="70" height="36" rx="18" fill="#FADCD4" stroke="#E4573D" stroke-width="2.5"/><text x="24" y="36" font-size="20" font-weight="900" fill="#E4573D" font-family="ui-rounded, sans-serif" text-decoration="line-through">35</text><path d="M84 28 q18 -18 36 0" stroke="#262B28" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M116 20 l5 9 l-10 1 z" fill="#262B28"/><rect x="78" y="48" width="70" height="36" rx="18" fill="#2F8F68"/><text x="98" y="74" font-size="20" font-weight="900" fill="#fff" font-family="ui-rounded, sans-serif">42 ✓</text></svg></div>
+        <h3>Sai thì thử lại</h3>
+        <p>Trả lời sai, câu hỏi vẫn ở đó cho đến khi đúng. Từ lần sai thứ hai có gợi ý, câu sai được hỏi lại sau vài câu để nhớ lâu.</p>
+      </article>
+      <article class="panel feature reveal d2">
+        <div class="art"><svg viewBox="0 0 150 92" id="miniGrid"></svg></div>
+        <h3>Thành tích rõ ràng</h3>
+        <p>Sao cho từng bảng và bảng màu 90 phép tính: nhìn là biết phép nào đã thuộc, phép nào cần ôn thêm.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ================= HÌNH ẢNH ================= -->
+<section class="cream-band" id="hinh-anh">
+  <svg class="wave-top" viewBox="0 0 1440 60" preserveAspectRatio="none"><path d="M0,0 L1440,0 L1440,30 C1100,0 900,56 600,26 C360,4 180,40 0,20 Z" fill="#F9B442"/></svg>
+  <div class="wrap">
+    <h2 class="title section-title reveal">Xem trước ứng dụng</h2>
+    <p class="lead reveal d1">Giao diện chữ to, màu ấm, nút bấm lớn, dễ dùng cho học sinh tiểu học.</p>
+  </div>
+  <div class="gallery reveal d2">
+    <figure><div class="phone"><img src="img/iphone-1.jpg" alt="Trang chủ" loading="lazy"></div><figcaption>Trang chủ<small>Học, luyện tập, thành tích</small></figcaption></figure>
+    <figure><div class="phone"><img src="img/iphone-4.jpg" alt="Học bảng nhân 4" loading="lazy"></div><figcaption>Học từng bảng<small>Nghe đọc và hình chấm tròn</small></figcaption></figure>
+    <figure><div class="phone"><img src="img/iphone-2.jpg" alt="Luyện tập" loading="lazy"></div><figcaption>Luyện tập<small>Mỗi lần một phép tính</small></figcaption></figure>
+    <figure><div class="phone"><img src="img/iphone-3.jpg" alt="Thử lại khi sai" loading="lazy"></div><figcaption>Thử lại khi sai<small>Có gợi ý bằng hình</small></figcaption></figure>
+    <figure><div class="phone"><img src="img/iphone-5.jpg" alt="Cài đặt luyện tập" loading="lazy"></div><figcaption>Tuỳ chọn đầy đủ<small>Bảng, thứ tự, số câu</small></figcaption></figure>
+    <figure><div class="phone"><img src="img/iphone-6.jpg" alt="Thành tích" loading="lazy"></div><figcaption>Thành tích<small>90 phép tính, 27 sao</small></figcaption></figure>
+  </div>
+  <div class="wrap">
+    <div class="ipads">
+      <div class="tablet reveal"><img src="img/ipad-2.jpg" alt="Luyện tập trên iPad" loading="lazy"></div>
+      <div class="tablet reveal d1"><img src="img/ipad-4.jpg" alt="Học bảng nhân trên iPad" loading="lazy"></div>
+      <div class="tablet reveal d2"><img src="img/ipad-6.jpg" alt="Thành tích trên iPad" loading="lazy"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CÁC BƯỚC ================= -->
+<section>
+  <div class="floaters" data-count="8"></div>
+  <div class="wrap">
+    <h2 class="title section-title reveal">Chỉ 3 bước mỗi ngày</h2>
+    <div class="steps" style="margin-top:80px">
+      <div class="panel step reveal"><div class="num">1</div><h3>Chọn bảng</h3><p>Bắt đầu từ bảng 2, bảng 5 rồi dần lên bảng 9. Chọn nhiều bảng cùng lúc khi đã quen.</p></div>
+      <div class="panel step reveal d1"><div class="num">2</div><h3>Luyện 5 phút</h3><p>Một lượt 10 câu chỉ mất vài phút. Đúng liên tiếp được khen và bắn pháo giấy.</p></div>
+      <div class="panel step reveal d2"><div class="num">3</div><h3>Xem tiến bộ</h3><p>Mỗi phép tính chuyển dần từ kem sang cam rồi xanh khi đã thuộc. Gom đủ 27 sao!</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ĐÁNH GIÁ ================= -->
+<section class="cream-band" id="danh-gia">
+  <svg class="wave-top" viewBox="0 0 1440 60" preserveAspectRatio="none"><path d="M0,0 L1440,0 L1440,24 C1180,52 980,6 720,30 C460,54 260,4 0,28 Z" fill="#F9B442"/></svg>
+  <div class="wrap">
+    <h2 class="title section-title reveal">Phụ huynh nói gì</h2>
+    <div class="reviews" id="reviews"></div>
+    <div class="panel review-cta reveal" id="reviewCta" hidden>
+      <h3 class="title dark" style="font-size:28px;text-shadow:none">Ứng dụng vừa ra mắt</h3>
+      <p>Nếu Cửu Chương Vui giúp ích cho gia đình bạn, hãy để lại vài dòng nhận xét trên App Store. Mỗi đánh giá giúp thêm nhiều phụ huynh tìm thấy ứng dụng.</p>
+      <a class="btn" href="https://apps.apple.com/app/id6849432709?action=write-review">Viết đánh giá trên App Store</a>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PHỤ HUYNH ================= -->
+<section id="phu-huynh">
+  <div class="wrap">
+    <h2 class="title section-title reveal">An tâm cho phụ huynh</h2>
+    <p class="lead reveal d1">Không có gì làm phiền việc học.</p>
+    <div class="trust">
+      <div class="panel reveal"><svg viewBox="0 0 54 54"><circle cx="27" cy="27" r="24" fill="#2F8F68" stroke="#262B28" stroke-width="2.5"/><path d="M16 28 l8 8 l15 -17" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><h4>Không quảng cáo</h4><p>Không có quảng cáo nào chen vào giữa giờ học.</p></div>
+      <div class="panel reveal d1"><svg viewBox="0 0 54 54"><circle cx="27" cy="27" r="24" fill="#2F8F68" stroke="#262B28" stroke-width="2.5"/><path d="M16 28 l8 8 l15 -17" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><h4>Miễn phí hoàn toàn</h4><p>Không mua trong ứng dụng, không gói trả phí.</p></div>
+      <div class="panel reveal d2"><svg viewBox="0 0 54 54"><circle cx="27" cy="27" r="24" fill="#2F8F68" stroke="#262B28" stroke-width="2.5"/><path d="M16 28 l8 8 l15 -17" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><h4>Không cần mạng</h4><p>Dùng được mọi lúc, kể cả trên xe hay khi đi xa.</p></div>
+      <div class="panel reveal d3"><svg viewBox="0 0 54 54"><circle cx="27" cy="27" r="24" fill="#2F8F68" stroke="#262B28" stroke-width="2.5"/><path d="M16 28 l8 8 l15 -17" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><h4>Không thu thập dữ liệu</h4><p>Không tài khoản, tiến độ chỉ lưu trên máy. <a href="privacy.html">Xem chi tiết</a>.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= HỎI ĐÁP ================= -->
+<section class="cream-band" id="hoi-dap">
+  <svg class="wave-top" viewBox="0 0 1440 60" preserveAspectRatio="none"><path d="M0,0 L1440,0 L1440,30 C1100,0 900,56 600,26 C360,4 180,40 0,20 Z" fill="#F9B442"/></svg>
+  <div class="wrap">
+    <h2 class="title section-title reveal">Câu hỏi thường gặp</h2>
+    <div class="faq">
+      <details class="panel reveal"><summary>Ứng dụng dành cho lứa tuổi nào?</summary><p>Phù hợp học sinh lớp 2–3 đang học bảng nhân, và lớp 4–5 muốn ôn lại cho nhanh, chắc.</p></details>
+      <details class="panel reveal"><summary>Có cần tạo tài khoản hay kết nối mạng không?</summary><p>Không. Mở ứng dụng là dùng được ngay, kể cả khi không có mạng. Tiến độ học lưu trên chính thiết bị.</p></details>
+      <details class="panel reveal"><summary>Chế độ "Nói đáp án" hoạt động thế nào?</summary><p>Phụ huynh bật trong mục Luyện tập. Lần đầu máy hỏi quyền micro. Ứng dụng dùng nhận dạng giọng nói tiếng Việt của iOS và chỉ lấy con số để chấm, không ghi âm, không lưu lại.</p></details>
+      <details class="panel reveal"><summary>Ứng dụng chạy trên máy nào?</summary><p>iPhone và iPad chạy iOS 17 trở lên.</p></details>
+      <details class="panel reveal"><summary>Muốn góp ý hoặc báo lỗi thì liên hệ ở đâu?</summary><p>Gửi email về <a href="mailto:tranhoanggia1987@gmail.com">tranhoanggia1987@gmail.com</a> hoặc xem trang <a href="support.html">Hỗ trợ</a>.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- ================= TẢI APP ================= -->
+<section class="final">
+  <div class="floaters" data-count="12"></div>
+  <div class="wrap">
+    <div class="panel reveal">
+      <img class="icon" src="icon.png" alt="Biểu tượng Cửu Chương Vui">
+      <h2 class="title section-title">Sẵn sàng thuộc bảng nhân?</h2>
+      <p class="lead">Tải Cửu Chương Vui miễn phí cho iPhone và iPad.</p>
+      <div class="cta-row" style="justify-content:center;margin-top:26px">
+        <a class="badge-store" href="https://apps.apple.com/vn/app/id6849432709" id="finalStore" aria-label="Tải trên App Store">
+          <span class="store-btn"><small>Tải về trên</small>App Store</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Trần Hoàng Gia · Cửu Chương Vui</span>
+    <span><a href="privacy.html">Quyền riêng tư</a><a href="support.html">Hỗ trợ</a><a href="https://github.com/hoanggia87/BangCuuChuong">Mã nguồn</a></span>
+  </div>
+</footer>
+
+<script>
+/* Nhận xét THẬT của người đã dùng. Chỉ thêm khi được người đó đồng ý cho đăng.
+   Ví dụ: { text: "…", name: "Chị Lan", role: "Phụ huynh học sinh lớp 2, TP.HCM" } */
+const REVIEWS = [];
+
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = s => document.querySelector(s);
+
+/* ---------- Chữ nhún nhảy ---------- */
+document.querySelectorAll('.wave').forEach(el => {
+  let i = 0;
+  el.dataset.text.split(' ').forEach((word, wi) => {
+    if (wi) el.appendChild(document.createTextNode(' '));
+    const w = document.createElement('span'); w.className = 'w';
+    [...word].forEach(ch => {
+      const s = document.createElement('span');
+      s.textContent = ch; s.style.animationDelay = (i++ * 0.08) + 's';
+      w.appendChild(s);
+    });
+    el.appendChild(w);
+  });
+});
+
+/* ---------- Số bay lơ lửng ---------- */
+const glyphs = ['1','2','3','4','5','6','7','8','9','×','=','×','?'];
+function fill(box, count) {
+  for (let i = 0; i < count; i++) {
+    const s = document.createElement('span');
+    s.textContent = glyphs[Math.floor(Math.random() * glyphs.length)];
+    s.style.left = Math.random() * 96 + '%';
+    s.style.top = Math.random() * 92 + '%';
+    s.style.fontSize = (22 + Math.random() * 46) + 'px';
+    s.style.setProperty('--d', (5 + Math.random() * 6) + 's');
+    s.style.setProperty('--delay', (-Math.random() * 6) + 's');
+    s.style.setProperty('--rot', (Math.random() * 30 - 15) + 'deg');
+    if (Math.random() < .25) s.style.color = 'var(--green)';
+    box.appendChild(s);
+  }
+}
+fill($('#floaters'), innerWidth < 700 ? 12 : 22);
+document.querySelectorAll('.floaters[data-count]').forEach(b => fill(b, +b.dataset.count));
+
+/* ---------- Thanh trên đổi nền khi cuộn ---------- */
+addEventListener('scroll', () => $('#nav').classList.toggle('scrolled', scrollY > 20), { passive: true });
+
+/* ---------- Ảnh chạy trong điện thoại ---------- */
+const slides = [...document.querySelectorAll('#heroSlides img')];
+let slide = 0;
+if (!reduce) setInterval(() => {
+  slides[slide].classList.remove('on');
+  slide = (slide + 1) % slides.length;
+  slides[slide].classList.add('on');
+}, 2800);
+
+/* ---------- Hiện dần khi cuộn ---------- */
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .15 });
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+/* ---------- Ô thành tích nhỏ ---------- */
+(function () {
+  const svg = $('#miniGrid'), colors = ['#2F8F68', '#2F8F68', '#2F8F68', '#F39C2C', '#FCE3BD', '#F1E6D1'];
+  let html = '';
+  for (let r = 0; r < 5; r++) for (let c = 0; c < 8; c++) {
+    const lv = Math.min(5, Math.max(0, Math.floor((c + r * 1.4) / 2.2)));
+    html += `<rect x="${c * 18.5 + 2}" y="${r * 18 + 2}" width="15" height="15" rx="4" fill="${colors[lv]}"/>`;
+  }
+  svg.innerHTML = html;
+})();
+
+/* ---------- Đánh giá ---------- */
+(function () {
+  const box = $('#reviews');
+  if (!REVIEWS.length) { box.hidden = true; $('#reviewCta').hidden = false; return; }
+  REVIEWS.forEach((r, i) => {
+    const el = document.createElement('figure');
+    el.className = 'panel review reveal' + (i % 3 ? ' d' + (i % 3) : '');
+    el.innerHTML = `<p></p><figcaption class="who"></figcaption>`;
+    el.querySelector('p').textContent = r.text;
+    el.querySelector('.who').innerHTML = `<span></span><small></small>`;
+    el.querySelector('.who span').textContent = r.name;
+    el.querySelector('.who small').textContent = r.role || '';
+    box.appendChild(el); io.observe(el);
+  });
+})();
+
+/* ---------- Pháo giấy ---------- */
+const cv = $('#confetti'), cx = cv.getContext('2d');
+let parts = [], running = false;
+function resize() { cv.width = innerWidth * devicePixelRatio; cv.height = innerHeight * devicePixelRatio; }
+resize(); addEventListener('resize', resize);
+function confetti(x = innerWidth / 2, y = innerHeight / 3, n = 110) {
+  if (reduce) return;
+  const cols = ['#2F8F68', '#F39C2C', '#F2A21B', '#E4573D', '#FFF8EC', '#226F50'];
+  for (let i = 0; i < n; i++) parts.push({ x, y, vx: (Math.random() - .5) * 14, vy: -Math.random() * 15 - 4, s: 6 + Math.random() * 8,
+    r: Math.random() * 6, vr: (Math.random() - .5) * .4, c: cols[i % cols.length], round: Math.random() < .4, life: 0 });
+  if (!running) { running = true; requestAnimationFrame(tick); }
+}
+function tick() {
+  cx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+  cx.clearRect(0, 0, innerWidth, innerHeight);
+  parts.forEach(p => { p.vy += .45; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.r += p.vr; p.life++;
+    cx.save(); cx.globalAlpha = Math.max(0, 1 - p.life / 140); cx.translate(p.x, p.y); cx.rotate(p.r); cx.fillStyle = p.c;
+    if (p.round) { cx.beginPath(); cx.arc(0, 0, p.s / 2, 0, 7); cx.fill(); } else cx.fillRect(-p.s / 2, -p.s / 3, p.s, p.s * .66);
+    cx.restore(); });
+  parts = parts.filter(p => p.life < 140 && p.y < innerHeight + 40);
+  if (parts.length) requestAnimationFrame(tick); else { running = false; cx.clearRect(0, 0, innerWidth, innerHeight); }
+}
+document.querySelectorAll('.badge-store, .btn').forEach(b => b.addEventListener('pointerdown', e => {
+  if (b.closest('.game')) return;
+  confetti(e.clientX, e.clientY, 50);
+}));
+
+/* ---------- Âm thanh ---------- */
+let soundOn = true, ac;
+function beep(notes) {
+  if (!soundOn) return;
+  ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+  let t = ac.currentTime;
+  notes.forEach(([f, d]) => {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = 'sine'; o.frequency.value = f; o.connect(g); g.connect(ac.destination);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.18, t + .01); g.gain.exponentialRampToValueAtTime(.001, t + d);
+    o.start(t); o.stop(t + d + .02); t += d * .8;
+  });
+}
+$('#gSound').onclick = e => { soundOn = !soundOn; e.target.textContent = 'Âm thanh: ' + (soundOn ? 'Bật' : 'Tắt'); e.target.setAttribute('aria-pressed', soundOn); };
+
+/* ---------- Trò chơi thử ---------- */
+const PRAISES = ['Giỏi quá!', 'Tuyệt vời!', 'Đúng rồi!', 'Xuất sắc!', 'Chính xác!', 'Hay lắm!'];
+let table = 2, queue = [], idx = 0, score = 0, streak = 0, tries = 0, locked = false;
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+const pick = $('#pick');
+for (let n = 2; n <= 9; n++) {
+  const b = document.createElement('button'); b.textContent = n; b.setAttribute('aria-label', 'Bảng ' + n);
+  b.onclick = () => { table = n; start(); };
+  pick.appendChild(b);
+}
+function start() {
+  [...pick.children].forEach(b => b.classList.toggle('on', +b.textContent === table));
+  queue = shuffle([...Array(10)].map((_, i) => i + 1)); idx = 0; score = 0; streak = 0;
+  $('#play').hidden = false; $('#gEnd').hidden = true; $('#gTable').textContent = 'Bảng nhân ' + table;
+  ask();
+}
+function choicesFor(a, b) {
+  const p = a * b, pool = shuffle([p + a, p - a, p + b, p - b]).slice(0, 2).concat(shuffle([p + 1, p - 1, p + 2, p - 2, p + 10, p - 10]));
+  const out = new Set([p]);
+  for (const v of pool) { if (out.size >= 4) break; if (v > 0) out.add(v); }
+  while (out.size < 4) out.add(1 + Math.floor(Math.random() * 90));
+  return [...out].sort((x, y) => x - y);
+}
+function ask() {
+  tries = 0; locked = false;
+  const m = queue[idx];
+  $('#gCount').textContent = (idx + 1) + '/10';
+  $('#gBar').style.width = (idx * 10) + '%';
+  $('#gEq').innerHTML = `<span>${table}</span><span class="op">×</span><span>${m}</span><span class="op">=</span><span class="slot" id="slot">?</span>`;
+  const fb = $('#gFb'); fb.className = 'feedback'; fb.textContent = 'Chọn đáp án đúng nhé!';
+  const box = $('#gChoices'); box.innerHTML = '';
+  choicesFor(table, m).forEach(v => {
+    const b = document.createElement('button'); b.className = 'choice'; b.textContent = v;
+    b.onclick = () => answer(b, v); box.appendChild(b);
+  });
+  $('#gScore').textContent = score; $('#gStreak').textContent = streak;
+}
+function answer(btn, v) {
+  if (locked) return;
+  const m = queue[idx], right = table * m, fb = $('#gFb');
+  if (v === right) {
+    locked = true;
+    if (tries === 0) { score++; streak++; } else streak = 0;
+    btn.classList.add('right'); btn.textContent = v + ' ✓';
+    const slot = $('#slot'); slot.textContent = right; slot.classList.add('done', 'pop');
+    fb.className = 'feedback good'; fb.textContent = PRAISES[Math.floor(Math.random() * PRAISES.length)] + (streak >= 3 ? ` Đúng ${streak} câu liền!` : '');
+    beep([[1046, .09], [1318, .09], [1568, .2]]);
+    if (streak && streak % 5 === 0) { const r = btn.getBoundingClientRect(); confetti(r.left + r.width / 2, r.top); }
+    $('#gScore').textContent = score; $('#gStreak').textContent = streak;
+    setTimeout(() => { idx++; idx < 10 ? ask() : finish(); }, 1000);
+  } else {
+    tries++; streak = 0;
+    btn.classList.add('wrong');
+    $('#gEq').classList.remove('shake'); void $('#gEq').offsetWidth; $('#gEq').classList.add('shake');
+    fb.className = 'feedback bad'; fb.innerHTML = 'Chưa đúng, thử lại nhé!';
+    if (tries >= 2) {
+      if (m <= 5) fb.innerHTML += '<span class="dots">' + Array(m).fill('<div>' + '<i></i>'.repeat(table) + '</div>').join('') + '</span>';
+      else fb.innerHTML += `<span style="color:var(--ink);font-size:16px">Gợi ý: ${Array(m).fill(table).join(' + ')}</span>`;
+    }
+    beep([[392, .14], [311, .26]]);
+    $('#gStreak').textContent = 0;
+  }
+}
+function finish() {
+  $('#gBar').style.width = '100%';
+  $('#play').hidden = true; $('#gEnd').hidden = false;
+  const stars = score >= 9 ? 3 : score >= 7 ? 2 : 1;
+  $('#gEndTitle').textContent = ['', 'Cố lên, bạn làm được mà!', 'Giỏi lắm!', 'Siêu sao cửu chương!'][stars];
+  $('#gEndText').textContent = `Đúng ngay ${score}/10 câu ở bảng nhân ${table}.`;
+  const box = $('#gStars'); box.innerHTML = '';
+  for (let i = 0; i < 3; i++) box.innerHTML += '<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z"/></svg>';
+  [...box.children].forEach((s, i) => { if (i < stars) setTimeout(() => { s.classList.add('lit'); beep([[880 + i * 220, .12]]); }, 350 * (i + 1)); });
+  beep([[523, .12], [659, .12], [784, .12], [1046, .35]]);
+  if (stars >= 2) { const r = $('#game').getBoundingClientRect(); confetti(r.left + r.width / 2, r.top + 80, 140); }
+}
+$('#gAgain').onclick = start;
+start();
+</script>
+</body>
 </html>
