@@ -16,7 +16,7 @@ Guideline 2.3.8: app không nằm trong mục Kids thì **không dùng chữ "b�
 5. [x] Upload build: `sh tools/release_testflight.sh` (archive + ký + upload bằng API key, mã key/issuer ở `~/.appstoreconnect/asc.env`).
 6. [x] Điền metadata, danh mục, độ tuổi, giá, ảnh chụp (có thể làm qua API), App Privacy "Data Not Collected" (chỉ làm được trên web).
 7. [x] Thử TestFlight trên máy thật: âm thanh, giọng đọc, chế độ "Nói" (11–19, số tròn chục, "hai tư"), xoay iPad.
-8. [x] Submit for Review: 1.0.0 (build 202612191144) nộp 2026-12-19, phát hành tự động khi được duyệt. **Đã lên App Store** (READY_FOR_SALE): https://apps.apple.com/vn/app/id6849432709
+8. [x] Submit for Review: 1.0.0 (build 202612191144) nộp 2026-12-19, phát hành tự động khi được duyệt. 1.0.1 (iCloud, build 202612202137) nộp 2026-12-20. **Đã lên App Store** (READY_FOR_SALE): https://apps.apple.com/vn/app/id6849432709
 
 Lần đầu nộp bị chặn vì thiếu App Privacy (Publish) và 2 biểu mẫu App Compliance mới (bảo mật, AI) — chỉ điền được trên web.
 
@@ -45,3 +45,12 @@ Bản Debug nhận tham số khi chạy (`xcrun simctl launch <sim> vn.hoanggia.
 - Ảnh chụp không đúng với app thật.
 - Xin quyền mà không giải thích rõ (micro/nhận dạng giọng nói chỉ xin khi chọn chế độ "Nói", đã ghi trong Review Notes).
 - Thêm SDK quảng cáo/analytics thì phải khai App Privacy lại.
+
+## Ra bản mới
+
+1. Tăng `MARKETING_VERSION` trong `project.yml`, sửa mục "What's New" trong `docs/marketing.md`.
+2. `sh tools/release_testflight.sh` (archive + ký + upload).
+3. `node tools/asc/setup_store.mjs` (tự tạo phiên bản mới, điền nội dung; ảnh chụp tự chép từ bản trước, thêm `--screenshots` nếu muốn thay ảnh).
+4. Khi build xử lý xong: gắn build vào phiên bản và nộp duyệt (App Store Connect → Add for Review, hoặc qua API).
+
+Bật thêm capability (như iCloud ở 1.0.1) thì profile "BangCuuChuong App Store" bị vô hiệu: phải xoá và tạo lại profile cùng tên (API `/v1/profiles`).

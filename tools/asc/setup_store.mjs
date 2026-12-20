@@ -26,8 +26,18 @@ const step = (s) => console.log('•', s);
 await api('PATCH', `/v1/apps/${APP}`, { data: { type: 'apps', id: APP, attributes: { contentRightsDeclaration: 'DOES_NOT_USE_THIRD_PARTY_CONTENT' } } });
 step('Content rights: không dùng nội dung bên thứ ba');
 
+// Phiên bản đang soạn (tạo mới nếu bản trước đã lên store)
+const editable = 'PREPARE_FOR_SUBMISSION,DEVELOPER_REJECTED,REJECTED,METADATA_REJECTED';
+let ver = (await api('GET', `/v1/apps/${APP}/appStoreVersions?filter[appStoreState]=${editable}`)).data[0];
+if (!ver) {
+  ver = (await api('POST', '/v1/appStoreVersions', { data: { type: 'appStoreVersions', attributes: { platform: 'IOS', versionString: VERSION },
+    relationships: { app: { data: { type: 'apps', id: APP } } } } })).data;
+  step(`Tạo phiên bản mới ${VERSION}`);
+}
+// Bản thông tin chung đang bán bị khoá; sửa trên bản đi kèm phiên bản đang soạn.
 const info = (await api('GET', `/v1/apps/${APP}/appInfos?include=ageRatingDeclaration`));
-const infoId = info.data[0].id;
+const infoRec = info.data.find(i => i.attributes.state !== 'READY_FOR_DISTRIBUTION') ?? info.data[0];
+const infoId = infoRec.id;
 await api('PATCH', `/v1/appInfos/${infoId}`, { data: { type: 'appInfos', id: infoId, relationships: {
   primaryCategory: { data: { type: 'appCategories', id: 'EDUCATION' } },
   secondaryCategory: { data: { type: 'appCategories', id: 'ENTERTAINMENT' } } } } });
@@ -39,7 +49,7 @@ await api('PATCH', `/v1/appInfoLocalizations/${infoLoc.id}`, { data: { type: 'ap
 step(`Phụ đề + Privacy URL`);
 
 // 2. Độ tuổi 4+ (giống Vui Học Toán)
-const ageId = info.included.find(x => x.type === 'ageRatingDeclarations').id;
+const ageId = infoRec.relationships?.ageRatingDeclaration?.data?.id ?? info.included.find(x => x.type === 'ageRatingDeclarations').id;
 const NONE = 'NONE';
 await api('PATCH', `/v1/ageRatingDeclarations/${ageId}`, { data: { type: 'ageRatingDeclarations', id: ageId, attributes: {
   alcoholTobaccoOrDrugUseOrReferences: NONE, contests: NONE, gamblingSimulated: NONE, gunsOrOtherWeapons: NONE,
@@ -51,14 +61,6 @@ await api('PATCH', `/v1/ageRatingDeclarations/${ageId}`, { data: { type: 'ageRat
   socialMedia: false } } });
 step('Độ tuổi: 4+');
 
-// 3. Phiên bản + mô tả (tạo phiên bản mới nếu bản trước đã lên store)
-const editable = 'PREPARE_FOR_SUBMISSION,DEVELOPER_REJECTED,REJECTED,METADATA_REJECTED';
-let ver = (await api('GET', `/v1/apps/${APP}/appStoreVersions?filter[appStoreState]=${editable}`)).data[0];
-if (!ver) {
-  ver = (await api('POST', '/v1/appStoreVersions', { data: { type: 'appStoreVersions', attributes: { platform: 'IOS', versionString: VERSION },
-    relationships: { app: { data: { type: 'apps', id: APP } } } } })).data;
-  step(`Tạo phiên bản mới ${VERSION}`);
-}
 const isFirstRelease = (await api('GET', `/v1/apps/${APP}/appStoreVersions?filter[appStoreState]=READY_FOR_SALE`)).data.length === 0;
 await api('PATCH', `/v1/appStoreVersions/${ver.id}`, { data: { type: 'appStoreVersions', id: ver.id,
   attributes: { versionString: VERSION, copyright: '2026 Tran Hoang Gia', releaseType: 'AFTER_APPROVAL' } } });
