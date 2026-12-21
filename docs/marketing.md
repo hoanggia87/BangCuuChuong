@@ -53,7 +53,7 @@ LUYỆN TẬP MỖI LẦN MỘT CÂU
 • Câu sai được hỏi lại sau vài câu để nhớ lâu hơn
 
 THI ĐẤU & XẾP HẠNG
-• Thi tính giờ từng bảng nhân: 10 phép xáo trộn, ai nhanh nhất đứng đầu
+• Thi tính giờ từng bảng nhân: 10 phép xáo trộn, nói đáp án hoặc bấm số, ai nhanh nhất đứng đầu
 • Bảng xếp hạng cho từng bảng và bảng tổng 9 bảng, theo tuần và mọi thời điểm
 • Dùng Game Center của Apple, không cần tạo tài khoản
 
@@ -71,7 +71,7 @@ AN TÂM SỬ DỤNG
 ## What's New
 
 ```
-• Mới: Thi đấu & xếp hạng! Thi tính giờ từng bảng nhân, so tài trên bảng xếp hạng Game Center theo từng bảng và tổng 9 bảng, theo tuần và mọi thời điểm.
+• Mới: Thi đấu & xếp hạng! Nhìn đề, nói hoặc bấm đáp án thật nhanh, so tài trên bảng xếp hạng Game Center theo từng bảng và tổng 9 bảng, theo tuần và mọi thời điểm.
 • Tiến độ học tự đồng bộ qua iCloud giữa iPhone và iPad dùng chung Apple ID.
 ```
 
@@ -96,7 +96,7 @@ KEY FACTS
 • Works fully offline
 
 LEADERBOARDS (GAME CENTER)
-"Thi đấu & xếp hạng" (Home screen) uses Game Center leaderboards: a timed run of the 10 facts of one multiplication table; the fastest time ranks first. There are 10 leaderboards (tables 1–9 and the total of all 9) in two versions: weekly (recurring) and all-time. Game Center sign-in is optional: without it the player can still race and records are kept on the device. Player names shown are Game Center nicknames.
+"Thi đấu & xếp hạng" (Home screen) uses Game Center leaderboards: a timed run of the 10 facts of one multiplication table, answered by voice or number pad (chosen before the run); each answer moves to the next question, each wrong answer adds 3 seconds, and the lowest time ranks first. In voice mode the microphone is used only during the run. There are 10 leaderboards (tables 1–9 and the total of all 9) in two versions: weekly (recurring) and all-time. Game Center sign-in is optional: without it the player can still race and records are kept on the device. Player names shown are Game Center nicknames.
 
 PERMISSIONS
 Microphone and Speech Recognition are requested ONLY if the user selects the optional "Nói" (speak the answer) mode in Practice settings. The recognized text is used only to check the spoken number and is never stored or transmitted by the app. All other modes work without any permission.

@@ -1,6 +1,20 @@
 import SwiftUI
 
-/// Một lượt thi tính giờ cho một bảng nhân: 10 phép xáo trộn, tự bấm số, sai phải làm lại.
+/// Cách trả lời khi thi. Hai cách dùng chung luật và chung bảng xếp hạng.
+enum ChallengeMode: String, CaseIterable {
+    case voice, keypad
+}
+
+enum ChallengeRules {
+    static let questions = 10
+    /// Mỗi câu sai cộng thêm 3 giây (phần trăm giây).
+    static let wrongPenalty = 300
+
+    static func score(time: Int, wrong: Int) -> Int { time + wrong * wrongPenalty }
+}
+
+/// Một lượt thi tính giờ cho một bảng nhân: 10 phép xáo trộn, đề hiện trên màn hình (không đọc đề).
+/// Trả lời bằng giọng nói hoặc bấm số; trả lời xong là sang câu kế tiếp, câu sai cộng 3 giây.
 struct ChallengeView: View {
     let table: Int
     var onShowRanking: () -> Void = {}
@@ -8,29 +22,39 @@ struct ChallengeView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(ChallengeStore.self) private var records
     @Environment(ProgressStore.self) private var progress
+    @AppStorage("challengeMode") private var modeRaw = ChallengeMode.voice.rawValue
 
     private enum Stage: Equatable { case ready, countdown(Int), playing, done }
     private enum Submit: Equatable { case idle, sending, sent, notSignedIn, failed }
 
+    /// Kết quả câu vừa trả lời (hiện ngắn dưới đề).
+    private struct LastAnswer: Equatable { let fact: Fact; let given: Int; let correct: Bool }
+    private struct Run: Equatable { let time: Int; let wrong: Int }
+
     @State private var stage: Stage = .ready
     @State private var session: PracticeSession?
     @State private var outcome: ChallengeBook.Outcome?
+    @State private var run: Run?
+    @State private var lastAnswer: LastAnswer?
     @State private var submit: Submit = .idle
     @State private var shakes = 0
     @State private var confetti = 0
     @State private var countdownTask: Task<Void, Never>?
+    @State private var voice = VoiceStream()
 
     private var gameCenter: GameCenter { .shared }
+    private var mode: ChallengeMode { ChallengeMode(rawValue: modeRaw) ?? .voice }
+    private var voiceSupported: Bool { VoiceAnswer.isSupported }
 
-    static func settings(for table: Int) -> PracticeSettings {
+    static func settings(for table: Int, mode: ChallengeMode) -> PracticeSettings {
         var s = PracticeSettings()
         s.tables = [table]
         s.order = .random
         s.length = .allOnce
         s.kind = .product
-        s.answerMode = .keypad
+        s.answerMode = mode == .voice ? .voice : .keypad
         s.secondsPerQuestion = 0
-        s.tryUntilCorrect = true
+        s.tryUntilCorrect = false
         s.retryWrong = false
         s.readAloud = false
         return s
@@ -43,36 +67,59 @@ struct ChallengeView: View {
             case .ready: ready
             case .countdown(let n): countdown(n)
             case .playing: if let session { playing(session) }
-            case .done: if let outcome { done(outcome) }
+            case .done: if let outcome, let run { done(outcome, run) }
             }
             ConfettiView(trigger: confetti).ignoresSafeArea()
         }
         .animation(.spring(response: 0.35, dampingFraction: 0.8), value: stage)
         .onAppear {
             gameCenter.signIn()
+            if !voiceSupported { modeRaw = ChallengeMode.keypad.rawValue }
             #if DEBUG
-            if ProcessInfo.processInfo.arguments.contains("-demoChallengeDone") { showDemoDone() }
-            if ProcessInfo.processInfo.arguments.contains("-challengeStart") { startCountdown() }
+            let args = ProcessInfo.processInfo.arguments
+            if args.contains("-keypad") { modeRaw = ChallengeMode.keypad.rawValue }
+            if args.contains("-demoChallengeDone") { showDemoDone() }
+            if args.contains("-challengeStart") { startCountdown() }
             #endif
         }
-        .onDisappear { countdownTask?.cancel() }
+        .onDisappear {
+            countdownTask?.cancel()
+            voice.stop()
+            AppAudio.useMicrophone(false)
+        }
     }
 
     // MARK: - Trước khi thi
 
     private var ready: some View {
-        VStack(spacing: 18) {
+        VStack(spacing: 16) {
             closeBar
             Spacer(minLength: 0)
-            TitleText(text: "Thi bảng \(table)", size: 46)
-            Panel(padding: 22) {
-                VStack(alignment: .leading, spacing: 12) {
+            TitleText(text: "Thi bảng \(table)", size: 44)
+            if voiceSupported {
+                PillPicker(options: [(ChallengeMode.voice.rawValue, "Nói đáp án"), (ChallengeMode.keypad.rawValue, "Bấm số")],
+                           selection: $modeRaw, columns: 2)
+            }
+            Panel(padding: 20) {
+                VStack(alignment: .leading, spacing: 11) {
                     Text("Luật thi").font(.kid(20, .black)).foregroundStyle(Theme.ink)
                     rule("10 phép của bảng \(table), thứ tự xáo trộn")
-                    rule("Tự bấm số rồi nhấn ✓")
-                    rule("Sai thì làm lại, đồng hồ vẫn chạy")
-                    rule("Đồng hồ dừng khi xong câu cuối. Ai nhanh nhất đứng đầu!")
+                    if mode == .voice {
+                        rule("Nhìn đề và nói to kết quả, ví dụ \"năm mươi sáu\"")
+                    } else {
+                        rule("Bấm số rồi nhấn ✓")
+                    }
+                    rule("Trả lời xong là sang câu kế tiếp")
+                    rule("Mỗi câu sai cộng thêm 3 giây")
+                    rule("Ai ít thời gian nhất đứng đầu!")
                 }
+            }
+            if mode == .voice && voice.isUnusable {
+                Text(voice.state == .denied
+                     ? "Chưa được dùng micro hoặc nhận dạng giọng nói. Bật trong Cài đặt → Cửu Chương Vui, hoặc chọn \"Bấm số\"."
+                     : "Máy chưa nghe được tiếng Việt. Hãy chọn \"Bấm số\".")
+                    .font(.kid(15, .bold)).foregroundStyle(Theme.coral)
+                    .multilineTextAlignment(.center)
             }
             HStack(spacing: 12) {
                 statTile("Kỷ lục", records.best(table).map(RaceTime.format) ?? "Chưa có")
@@ -125,34 +172,75 @@ struct ChallengeView: View {
     // MARK: - Đếm ngược
 
     private func countdown(_ n: Int) -> some View {
-        Text("\(n)")
-            .font(.kid(180, .black))
-            .foregroundStyle(Theme.titleGreen)
-            .shadow(color: .white, radius: 0, x: 4, y: 4)
-            .id(n)
-            .transition(.scale(scale: 1.6).combined(with: .opacity))
+        VStack(spacing: 12) {
+            Text("\(n)")
+                .font(.kid(180, .black))
+                .foregroundStyle(Theme.titleGreen)
+                .shadow(color: .white, radius: 0, x: 4, y: 4)
+                .id(n)
+                .transition(.scale(scale: 1.6).combined(with: .opacity))
+            Text(mode == .voice ? "Chuẩn bị nói đáp án…" : "Chuẩn bị…")
+                .font(.kid(20, .heavy)).foregroundStyle(Theme.ink)
+        }
     }
 
     private func startCountdown() {
         SoundFX.shared.play(.tap)
         outcome = nil
+        run = nil
+        lastAnswer = nil
         submit = .idle
         countdownTask?.cancel()
+        voice.stop()
+        let currentMode = mode
         countdownTask = Task {
+            if currentMode == .voice {
+                // Bật micro ngay lúc đếm ngược để câu đầu tiên nghe được liền.
+                #if DEBUG
+                if ProcessInfo.processInfo.arguments.contains("-demoVoice") {
+                    voice.showDemo(heard: "năm mươi sáu")
+                } else {
+                    Task { await voice.start { answer($0) } }
+                }
+                #else
+                Task { await voice.start { answer($0) } }
+                #endif
+            }
             for n in [3, 2, 1] {
                 stage = .countdown(n)
                 SoundFX.shared.play(.tap)
                 try? await Task.sleep(for: .seconds(1))
                 if Task.isCancelled { return }
             }
-            let newSession = PracticeSession(settings: Self.settings(for: table), advanceDelay: .milliseconds(250))
+            if currentMode == .voice && voice.isUnusable {
+                stage = .ready
+                return
+            }
+            let newSession = PracticeSession(settings: Self.settings(for: table, mode: currentMode))
             newSession.onAnswer = { [progress] fact, correct in progress.record(fact, correct: correct) }
+            voice.discardHeard()
             session = newSession
             stage = .playing
         }
     }
 
     // MARK: - Đang thi
+
+    /// Nhận một đáp án (giọng nói hoặc bàn phím): ghi nhận và sang câu kế tiếp ngay.
+    private func answer(_ value: Int) {
+        guard stage == .playing, let session, session.phase == .asking, let q = session.question else { return }
+        session.submit(value)
+        let correct = value == q.answer
+        lastAnswer = LastAnswer(fact: q.fact, given: value, correct: correct)
+        if correct {
+            SoundFX.shared.play(.tap)
+        } else {
+            SoundFX.shared.play(.wrong)
+            withAnimation(.linear(duration: 0.35)) { shakes += 1 }
+        }
+        session.advance()
+        if session.phase == .finished { complete(session) }
+    }
 
     private func playing(_ session: PracticeSession) -> some View {
         GeometryReader { geo in
@@ -162,6 +250,7 @@ struct ChallengeView: View {
                     Button {
                         SoundFX.shared.play(.tap)
                         countdownTask?.cancel()
+                        voice.stop()
                         session.finish()
                         stage = .ready
                     } label: {
@@ -171,13 +260,19 @@ struct ChallengeView: View {
                             .overlay(Capsule().stroke(Theme.ink, lineWidth: 2))
                     }
                     Spacer()
-                    Pill(text: "Câu \(min(session.answeredCount + (session.phase == .asking && session.wrongTries == 0 ? 1 : 0), 10))/10")
+                    Pill(text: "Câu \(min(session.answeredCount + 1, ChallengeRules.questions))/\(ChallengeRules.questions)")
                 }
                 TimelineView(.periodic(from: .now, by: 0.05)) { context in
-                    let end = session.phase == .finished ? (session.lastCorrectAt ?? context.date) : context.date
-                    Text(RaceTime.format(RaceTime.centiseconds(end.timeIntervalSince(session.startedAt))))
-                        .font(.kid(40, .black)).monospacedDigit()
-                        .foregroundStyle(Theme.ink)
+                    let elapsed = (session.finishedAt ?? context.date).timeIntervalSince(session.startedAt)
+                    let wrong = session.answeredCount - session.correctCount
+                    VStack(spacing: 2) {
+                        Text(RaceTime.format(RaceTime.centiseconds(elapsed)))
+                            .font(.kid(40, .black)).monospacedDigit().foregroundStyle(Theme.ink)
+                        if wrong > 0 {
+                            Text("+\(wrong * ChallengeRules.wrongPenalty / 100) giây phạt")
+                                .font(.kid(15, .heavy)).foregroundStyle(Theme.coral)
+                        }
+                    }
                 }
                 Panel(padding: 18) {
                     VStack(spacing: 14) {
@@ -185,18 +280,20 @@ struct ChallengeView: View {
                             .frame(maxWidth: .infinity, alignment: .leading)
                         Spacer(minLength: 0)
                         if let q = session.question {
-                            Equation(question: q, phase: session.phase, typed: session.typed,
-                                     fontSize: min(max((min(geo.size.width, 560) - 84) / 6, 34), 96))
+                            Equation(question: q, phase: .asking, typed: mode == .keypad ? session.typed : "",
+                                     fontSize: min(max((min(geo.size.width, 560) - 84) / 6, 34), 96), showSpeaker: false)
                                 .modifier(Shake(animatableData: CGFloat(shakes)))
                         }
-                        Text(session.wrongTries > 0 && session.phase == .asking ? "Sai rồi, làm lại nhanh nào!" : " ")
-                            .font(.kid(20, .heavy)).foregroundStyle(Theme.coral)
+                        lastAnswerLine
                         Spacer(minLength: 0)
-                        NumberPad(canSubmit: !session.typed.isEmpty, keyHeight: keyHeight,
-                                  onDigit: { session.typeDigit($0) },
-                                  onBack: { session.backspace() },
-                                  onOK: { session.submitTyped() })
-                            .allowsHitTesting(session.phase == .asking)
+                        if mode == .voice {
+                            voicePanel
+                        } else {
+                            NumberPad(canSubmit: !session.typed.isEmpty, keyHeight: keyHeight,
+                                      onDigit: { session.typeDigit($0) },
+                                      onBack: { session.backspace() },
+                                      onOK: { if let v = Int(session.typed) { answer(v) } })
+                        }
                     }
                     .frame(maxHeight: .infinity)
                 }
@@ -205,21 +302,55 @@ struct ChallengeView: View {
             .frame(maxWidth: 600)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-        .onChange(of: session.phase) { _, phase in
-            if phase == .correct { SoundFX.shared.play(.correct) }
-            if phase == .finished { complete(session) }
+    }
+
+    @ViewBuilder
+    private var lastAnswerLine: some View {
+        if let a = lastAnswer {
+            Text(a.correct
+                 ? "Đúng: \(a.fact.table) × \(a.fact.multiplier) = \(a.fact.product)"
+                 : "Sai: \(a.fact.table) × \(a.fact.multiplier) = \(a.fact.product) (bạn trả lời \(a.given)) +3 giây")
+                .font(.kid(17, .heavy))
+                .foregroundStyle(a.correct ? Theme.green : Theme.coral)
+                .multilineTextAlignment(.center)
+                .id(a.fact.id + "\(a.given)")
+                .transition(.opacity)
+        } else {
+            Text(" ").font(.kid(17, .heavy))
         }
-        .onChange(of: session.wrongTick) { _, _ in
-            SoundFX.shared.play(.wrong)
-            withAnimation(.linear(duration: 0.4)) { shakes += 1 }
+    }
+
+    private var voicePanel: some View {
+        let listening = voice.state == .listening
+        return VStack(spacing: 10) {
+            ZStack {
+                Circle().fill(Theme.green.opacity(0.18)).frame(width: 150, height: 150)
+                    .scaleEffect(listening ? 1.08 : 0.85)
+                    .animation(listening ? .easeInOut(duration: 0.7).repeatForever(autoreverses: true) : .default, value: listening)
+                Circle().fill(listening ? Theme.orange : Theme.green).frame(width: 104, height: 104)
+                    .overlay(Circle().stroke(Theme.ink, lineWidth: Theme.outline))
+                Image(systemName: "mic.fill").font(.system(size: 42, weight: .bold)).foregroundStyle(.white)
+            }
+            Text(listening ? "Nói đáp án…" : voice.isUnusable ? "Không dùng được micro" : "Đang bật micro…")
+                .font(.kid(19, .heavy)).foregroundStyle(Theme.ink)
+            Text(voice.heard.isEmpty ? " " : "Nghe được: “\(voice.heard)”")
+                .font(.kid(15, .semibold)).foregroundStyle(Theme.inkSoft)
+                .lineLimit(1).truncationMode(.head)
         }
+        .padding(.bottom, 10)
     }
 
     // MARK: - Kết quả
 
     private func complete(_ session: PracticeSession) {
-        guard stage == .playing, session.answeredCount >= 10, let end = session.lastCorrectAt else { return }
-        let result = records.record(table: table, time: RaceTime.centiseconds(end.timeIntervalSince(session.startedAt)))
+        guard stage == .playing, session.answeredCount >= ChallengeRules.questions, let end = session.finishedAt else { return }
+        voice.stop()
+        AppAudio.useMicrophone(false)
+        let time = RaceTime.centiseconds(end.timeIntervalSince(session.startedAt))
+        let wrong = session.answeredCount - session.correctCount
+        let thisRun = Run(time: time, wrong: wrong)
+        let result = records.record(table: table, time: ChallengeRules.score(time: time, wrong: wrong))
+        run = thisRun
         outcome = result
         stage = .done
         SoundFX.shared.play(.fanfare)
@@ -243,14 +374,19 @@ struct ChallengeView: View {
         }
     }
 
-    private func done(_ o: ChallengeBook.Outcome) -> some View {
-        VStack(spacing: 18) {
+    private func done(_ o: ChallengeBook.Outcome, _ r: Run) -> some View {
+        VStack(spacing: 16) {
             Spacer(minLength: 0)
             TitleText(text: o.isPersonalBest ? "Kỷ lục mới!" : o.isWeeklyBest ? "Kỷ lục tuần!" : "Hoàn thành!", size: 40)
             Panel(padding: 22) {
                 VStack(spacing: 10) {
-                    Text("Bảng \(table)").font(.kid(18, .heavy)).foregroundStyle(Theme.inkSoft)
-                    Text(RaceTime.format(o.time)).font(.kid(56, .black)).monospacedDigit().foregroundStyle(Theme.ink)
+                    Text("Bảng \(table) · Đúng \(ChallengeRules.questions - r.wrong)/\(ChallengeRules.questions)")
+                        .font(.kid(18, .heavy)).foregroundStyle(Theme.inkSoft)
+                    Text(RaceTime.format(o.time)).font(.kid(54, .black)).monospacedDigit().foregroundStyle(Theme.ink)
+                    if r.wrong > 0 {
+                        Text("\(RaceTime.format(r.time)) + \(r.wrong) câu sai × 3 giây")
+                            .font(.kid(16, .bold)).foregroundStyle(Theme.coral)
+                    }
                     if let previous = o.previousBest {
                         Text(o.isPersonalBest
                              ? "Nhanh hơn kỷ lục cũ \(RaceTime.format(previous - o.time))"
@@ -316,7 +452,8 @@ struct ChallengeView: View {
 
     #if DEBUG
     private func showDemoDone() {
-        outcome = ChallengeBook.Outcome(time: 1234, previousBest: 1371, isPersonalBest: true, isWeeklyBest: true, total: nil, weeklyTotal: nil)
+        run = Run(time: 1534, wrong: 1)
+        outcome = ChallengeBook.Outcome(time: 1834, previousBest: 1971, isPersonalBest: true, isWeeklyBest: true, total: nil, weeklyTotal: nil)
         submit = .sent
         stage = .done
     }

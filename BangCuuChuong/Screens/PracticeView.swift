@@ -353,6 +353,7 @@ struct Equation: View {
     let phase: PracticeSession.Phase
     let typed: String
     let fontSize: CGFloat
+    var showSpeaker = true
 
     var body: some View {
         let f = question.fact
@@ -377,7 +378,7 @@ struct Equation: View {
         .lineLimit(1)
         .frame(maxWidth: .infinity)
         .overlay(alignment: .topTrailing) {
-            if Speaker.shared.enabled {
+            if showSpeaker && Speaker.shared.enabled {
                 Button {
                     Speaker.shared.speak(question.spokenPrompt)
                 } label: {
