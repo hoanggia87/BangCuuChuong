@@ -96,7 +96,7 @@ KEY FACTS
 • Works fully offline
 
 LEADERBOARDS (GAME CENTER)
-"Thi đấu & xếp hạng" (Home screen) uses Game Center leaderboards: a timed run of the 10 facts of one multiplication table, answered by voice or number pad (chosen before the run); each answer moves to the next question, each wrong answer adds 3 seconds, and the lowest time ranks first. In voice mode the microphone is used only during the run. There are 10 leaderboards (tables 1–9 and the total of all 9) in two versions: weekly (recurring) and all-time. Game Center sign-in is optional: without it the player can still race and records are kept on the device. Player names shown are Game Center nicknames.
+"Thi đấu & xếp hạng" (Home screen) uses Game Center leaderboards: a timed run of the 10 facts of one multiplication table, answered by voice or number pad (chosen before the run); a correct answer plays a chime and moves to the next question, a wrong answer must be answered again; the lowest time ranks first. In voice mode the microphone is used only during the run. There are 10 leaderboards (tables 1–9 and the total of all 9) in two versions: weekly (recurring) and all-time. Game Center sign-in is optional: without it the player can still race and records are kept on the device. Player names shown are Game Center nicknames.
 
 PERMISSIONS
 Microphone and Speech Recognition are requested ONLY if the user selects the optional "Nói" (speak the answer) mode in Practice settings. The recognized text is used only to check the spoken number and is never stored or transmitted by the app. All other modes work without any permission.

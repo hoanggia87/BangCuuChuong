@@ -409,21 +409,25 @@ struct ChallengeTests {
 @MainActor
 struct ChallengeSessionTests {
     @Test(arguments: [ChallengeMode.voice, .keypad])
-    func challengeAsksAllTenOnceAndMovesOnAfterWrong(mode: ChallengeMode) {
-        let session = PracticeSession(settings: ChallengeView.settings(for: 7, mode: mode), seed: 30)
+    func challengeWaitsForCorrectAnswerThenMovesOn(mode: ChallengeMode) {
+        let session = PracticeSession(settings: ChallengeView.settings(for: 7, mode: mode), seed: 30, advanceDelay: .milliseconds(1))
         var asked: Set<Int> = []
         var n = 0
         while session.phase != .finished, let q = session.question {
             asked.insert(q.fact.multiplier)
             #expect(q.fact.table == 7 && q.kind == .product)
             n += 1
-            session.submit(n.isMultiple(of: 4) ? q.answer + 1 : q.answer)   // câu 4 và 8 sai: vẫn sang câu kế
+            if n.isMultiple(of: 4) {
+                session.submit(q.answer + 1)                    // sai: vẫn ở câu này
+                #expect(session.phase == .asking && session.question == q)
+            }
+            session.submit(q.answer)
+            #expect(session.phase == .correct)
             session.advance()
         }
         #expect(asked == Set(1...10))
         #expect(session.answeredCount == 10 && session.correctCount == 8)
-        #expect(session.finishedAt != nil)
-        #expect(ChallengeRules.score(time: 1500, wrong: 10 - session.correctCount) == 2100)
+        #expect(session.lastCorrectAt != nil)
     }
 }
 
