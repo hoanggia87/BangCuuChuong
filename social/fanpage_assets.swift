@@ -1,8 +1,21 @@
-// Ảnh bìa fanpage 1640×624 (nội dung chính đặt giữa để không bị cắt trên điện thoại).
+// Ảnh bìa fanpage 1640×624, có mã QR tải app. Chữ và mã QR nằm trong vùng giữa (x 265–1375)
+// để không bị cắt khi Facebook hiển thị trên điện thoại; hai điện thoại minh hoạ ở hai rìa.
 // Chạy: swift social/fanpage_assets.swift
 import SwiftUI
 import AppKit
 import ImageIO
+import CoreImage
+
+let storeURL = "https://apps.apple.com/vn/app/id6849432709"
+
+/// Mã QR (sắc nét, không nội suy).
+func qrImage(_ text: String) -> CGImage {
+    let f = CIFilter(name: "CIQRCodeGenerator")!
+    f.setValue(Data(text.utf8), forKey: "inputMessage")
+    f.setValue("M", forKey: "inputCorrectionLevel")
+    let out = f.outputImage!.transformed(by: CGAffineTransform(scaleX: 12, y: 12))
+    return CIContext().createCGImage(out, from: out.extent)!
+}
 
 func hex(_ v: UInt32) -> Color {
     Color(.sRGB, red: Double((v >> 16) & 0xFF) / 255, green: Double((v >> 8) & 0xFF) / 255, blue: Double(v & 0xFF) / 255)
@@ -31,25 +44,50 @@ struct Phone: View {
 
 struct Cover: View {
     let shots: [NSImage]
+    let qr: CGImage
     var body: some View {
         ZStack {
             sun
-            Circle().fill(sunLight).frame(width: 760).offset(x: 640, y: -330)
-            Circle().fill(sunLight.opacity(0.8)).frame(width: 620).offset(x: -700, y: 330)
-            Phone(image: shots[0]).rotationEffect(.degrees(-8)).offset(x: -600, y: 150)
-            Phone(image: shots[1]).rotationEffect(.degrees(7)).offset(x: 600, y: 160)
-            VStack(spacing: 18) {
-                Outlined(text: "Cửu Chương Vui", size: 112)
-                Outlined(text: "Mỗi ngày một mẹo nhớ bảng cửu chương", size: 46, color: ink)
-                HStack(spacing: 14) {
+            Circle().fill(sunLight).frame(width: 760).position(x: 1460, y: -20)
+            Circle().fill(sunLight.opacity(0.8)).frame(width: 620).position(x: 120, y: 640)
+
+            Phone(image: shots[0]).rotationEffect(.degrees(-8)).position(x: 150, y: 420)
+            Phone(image: shots[1]).rotationEffect(.degrees(7)).position(x: 1525, y: 440)
+
+            VStack(alignment: .leading, spacing: 16) {
+                Outlined(text: "Cửu Chương Vui", size: 86)
+                Outlined(text: "Mỗi ngày một mẹo nhớ\nbảng cửu chương", size: 44, color: ink)
+                    .lineSpacing(-4)
+                HStack(spacing: 12) {
                     ForEach(["Miễn phí", "Không quảng cáo", "iPhone & iPad"], id: \.self) { t in
-                        Text(t).font(rounded(28, .heavy)).foregroundStyle(ink)
-                            .padding(.horizontal, 22).padding(.vertical, 10)
+                        Text(t).font(rounded(26, .heavy)).foregroundStyle(ink)
+                            .padding(.horizontal, 20).padding(.vertical, 9)
                             .background(Capsule().fill(cream)).overlay(Capsule().stroke(ink, lineWidth: 3))
                     }
                 }
                 .padding(.top, 6)
             }
+            .frame(width: 760, alignment: .leading)
+            .position(x: 300 + 380, y: 312)
+
+            VStack(spacing: 10) {
+                Image(decorative: qr, scale: 1).interpolation(.none).resizable()
+                    .frame(width: 214, height: 214)
+                    .padding(12)
+                    .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(.white))
+                Text("Quét để tải app").font(rounded(26, .black)).foregroundStyle(ink)
+                Text("App Store · Miễn phí").font(rounded(19, .bold)).foregroundStyle(ink.opacity(0.7))
+            }
+            .padding(.horizontal, 18).padding(.top, 18).padding(.bottom, 16)
+            .background {
+                ZStack {
+                    RoundedRectangle(cornerRadius: 30, style: .continuous).fill(ink.opacity(0.18)).offset(x: 10, y: 12)
+                    RoundedRectangle(cornerRadius: 30, style: .continuous).fill(cream)
+                }
+            }
+            .overlay(RoundedRectangle(cornerRadius: 30, style: .continuous).stroke(ink, lineWidth: 4))
+            .rotationEffect(.degrees(2))
+            .position(x: 1232, y: 312)
         }
         .frame(width: 1640, height: 624)
         .clipped()
@@ -59,7 +97,7 @@ struct Cover: View {
 MainActor.assumeIsolated {
     let root = URL(fileURLWithPath: CommandLine.arguments[0]).deletingLastPathComponent().deletingLastPathComponent()
     let shots = ["iphone-2", "iphone-4"].map { NSImage(contentsOf: root.appendingPathComponent("docs/img/\($0).jpg"))! }
-    let r = ImageRenderer(content: Cover(shots: shots)); r.scale = 1
+    let r = ImageRenderer(content: Cover(shots: shots, qr: qrImage(storeURL))); r.scale = 1
     let img = r.cgImage!
     let ctx = CGContext(data: nil, width: img.width, height: img.height, bitsPerComponent: 8, bytesPerRow: 0,
                         space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)!
@@ -69,4 +107,8 @@ MainActor.assumeIsolated {
     CGImageDestinationAddImage(d, ctx.makeImage()!, [kCGImageDestinationLossyCompressionQuality: 0.92] as CFDictionary)
     CGImageDestinationFinalize(d)
     print("wrote", url.path)
+    // Đọc lại mã QR trên chính ảnh bìa để chắc chắn quét được.
+    let detector = CIDetector(ofType: CIDetectorTypeQRCode, context: nil, options: [CIDetectorAccuracy: CIDetectorAccuracyHigh])!
+    let found = detector.features(in: CIImage(cgImage: ctx.makeImage()!)).compactMap { ($0 as? CIQRCodeFeature)?.messageString }
+    print("QR đọc được:", found, found == [storeURL] ? "ĐÚNG" : "SAI")
 }
