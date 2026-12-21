@@ -43,7 +43,7 @@ Bản Debug nhận tham số khi chạy (`xcrun simctl launch <sim> vn.hoanggia.
 | `-demoResult` | Làm hết lượt `-facts` (sai câu 2 và 5) rồi hiện màn kết quả |
 | `-hideAnswers` | Màn bảng nhân với "Che kết quả" đang bật |
 | `-route ranking -demoRanking` | Màn xếp hạng với dữ liệu mẫu (simulator không đăng nhập Game Center được) |
-| `-rankTable 7` / `-challenge 7` / `-challengeStart` / `-demoChallengeDone` | Xem bảng 7 / mở màn thi bảng 7 / tự bấm Bắt đầu / màn kết quả mẫu |
+| `-rankTable 7` (`-allTime`) / `-challenge 7` / `-challengeStart` / `-demoChallengeDone` | Mở bảng xếp hạng bảng 7 (mọi thời điểm) / mở màn thi bảng 7 / tự bấm Bắt đầu / màn kết quả mẫu |
 
 Chụp bằng `xcrun simctl launch` thì viết tham số trực tiếp; trong zsh, biến kiểu `$F="-facts 3x4"` không bị tách thành hai tham số.
 

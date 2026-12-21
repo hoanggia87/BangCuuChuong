@@ -28,6 +28,7 @@ enum Route: Hashable {
     case practice(preset: Int?)
     case achievements
     case ranking
+    case board(table: Int, weekly: Bool)
 }
 
 struct RootView: View {
@@ -43,7 +44,8 @@ struct RootView: View {
                     case .table(let n): TableDetailView(table: n)
                     case .practice(let preset): PracticeSetupView(preset: preset)
                     case .achievements: AchievementsView()
-                    case .ranking: RankingView()
+                    case .ranking: RankingHubView()
+                    case .board(let table, let weekly): RankingView(table: table, weekly: weekly)
                     }
                 }
         }
@@ -62,7 +64,12 @@ struct RootView: View {
         if value == "learn" { path = [.learn] }
         if value == "achievements" { path = [.achievements] }
         if value == "practice" { path = [.practice(preset: nil)] }
-        if value == "ranking" { path = [.ranking] }
+        if value == "ranking" {
+            path = [.ranking]
+            if let j = args.firstIndex(of: "-rankTable"), j + 1 < args.count, let n = Int(args[j + 1]) {
+                path.append(.board(table: n, weekly: !args.contains("-allTime")))
+            }
+        }
         if value.hasPrefix("table"), let n = Int(value.dropFirst(5)) { path = [.learn, .table(n)] }
     }
     #endif

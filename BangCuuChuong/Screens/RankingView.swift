@@ -1,38 +1,135 @@
 import SwiftUI
 
-/// Bảng xếp hạng: Tổng + 9 bảng nhân, mỗi loại có "Tuần này" và "Mọi thời điểm".
-struct RankingView: View {
+/// Màn chọn: "Tuần này / Mọi thời điểm" + thẻ Tổng 9 bảng + 9 thẻ bảng nhân (kèm kỷ lục của mình).
+struct RankingHubView: View {
     @Environment(ChallengeStore.self) private var records
     @State private var weekly = true
-    @State private var selection = 0           // 0 = Tổng, 1…9 = bảng nhân
-    @State private var board: RankBoard?
-    @State private var loading = false
-    @State private var errorText: String?
-    @State private var challenge: ChallengeTarget?
     @State private var syncedAfterSignIn = false
-
-    private struct ChallengeTarget: Identifiable { let table: Int; var id: Int { table } }
     private var gameCenter: GameCenter { .shared }
-
-    private var leaderboardID: String {
-        selection == 0 ? Leaderboards.total(weekly: weekly) : Leaderboards.table(selection, weekly: weekly)
-    }
-
-    private var demo: Bool {
-        #if DEBUG
-        ProcessInfo.processInfo.arguments.contains("-demoRanking")
-        #else
-        false
-        #endif
-    }
+    private let columns = Array(repeating: GridItem(.flexible(), spacing: 12), count: 3)
 
     var body: some View {
         ZStack {
             PlayfulBackground()
             ScrollView {
                 VStack(spacing: 16) {
+                    TitleText(text: "Ai nhanh nhất?", size: 32)
                     PillPicker(options: [(true, "Tuần này"), (false, "Mọi thời điểm")], selection: $weekly, columns: 2)
-                    tablePicker
+
+                    NavigationLink(value: Route.board(table: 0, weekly: weekly)) {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("Tổng 9 bảng").font(.kid(26, .black))
+                            Text(totalLine).font(.kid(15, .semibold)).opacity(0.9)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, 20).padding(.vertical, 16)
+                    }
+                    .buttonStyle(ChunkyButtonStyle(color: Theme.ink, edgeColor: .black))
+
+                    LazyVGrid(columns: columns, spacing: 12) {
+                        ForEach(ChallengeBook.tables, id: \.self) { n in
+                            NavigationLink(value: Route.board(table: n, weekly: weekly)) {
+                                VStack(spacing: 4) {
+                                    HStack(spacing: 4) {
+                                        Text("×").foregroundStyle(Theme.green)
+                                        Text("\(n)").foregroundStyle(Theme.ink)
+                                    }
+                                    .font(.kid(32, .black))
+                                    Text(time(n).map(RaceTime.format) ?? "Chưa thi")
+                                        .font(.kid(14, .bold)).monospacedDigit()
+                                        .foregroundStyle(time(n) == nil ? Theme.inkSoft : Theme.green)
+                                        .lineLimit(1).minimumScaleFactor(0.7)
+                                }
+                                .padding(.vertical, 14)
+                                .frame(maxWidth: .infinity)
+                            }
+                            .buttonStyle(ChunkyButtonStyle.plain)
+                        }
+                    }
+
+                    Text("Chạm vào một bảng để xem xếp hạng và thi. Thời gian trên thẻ là kỷ lục của bạn\(weekly ? " trong tuần này" : "").")
+                        .font(.kid(14, .semibold)).foregroundStyle(Theme.ink.opacity(0.75))
+                        .multilineTextAlignment(.center)
+
+                    if !gameCenter.isSignedIn && !RankingView.demo {
+                        Panel(padding: 16) {
+                            VStack(alignment: .leading, spacing: 10) {
+                                Text("Đăng nhập Game Center để có tên trên bảng xếp hạng. Chưa đăng nhập vẫn thi được, kỷ lục lưu trên máy.")
+                                    .font(.kid(15, .semibold)).foregroundStyle(Theme.ink)
+                                Button { gameCenter.signIn() } label: {
+                                    Text(gameCenter.status == .signingIn ? "Đang kết nối…" : "Đăng nhập Game Center")
+                                        .font(.kid(18, .black)).padding(.vertical, 10).frame(maxWidth: .infinity)
+                                }
+                                .buttonStyle(ChunkyButtonStyle.primary)
+                            }
+                        }
+                    }
+                }
+                .padding(20)
+                .frame(maxWidth: 640)
+                .frame(maxWidth: .infinity)
+            }
+        }
+        .kidNavTitle("Thi đấu & xếp hạng")
+        .onAppear { if !RankingView.demo { gameCenter.signIn() } }
+        .onChange(of: gameCenter.status) { _, status in
+            if status == .signedIn, !syncedAfterSignIn {
+                syncedAfterSignIn = true
+                Task { try? await gameCenter.submit(records.allSubmissions()) }
+            }
+        }
+    }
+
+    private func time(_ table: Int) -> Int? { weekly ? records.weekBest(table) : records.best(table) }
+
+    private var totalLine: String {
+        if let total = weekly ? records.weeklyTotal : records.total { return "Tổng của bạn: \(RaceTime.format(total))" }
+        let done = ChallengeBook.tables.filter { time($0) != nil }.count
+        return "Bạn đã thi \(done)/9 bảng\(weekly ? " tuần này" : ""). Đủ 9 bảng để vào bảng tổng!"
+    }
+}
+
+/// Bảng xếp hạng của một bảng nhân (hoặc Tổng 9 bảng), tuần này hoặc mọi thời điểm.
+struct RankingView: View {
+    let selection: Int          // 0 = Tổng, 1…9 = bảng nhân
+    let weekly: Bool
+    @Environment(ChallengeStore.self) private var records
+    @State private var board: RankBoard?
+    @State private var loading = false
+    @State private var errorText: String?
+    @State private var challenge: ChallengeTarget?
+
+    private struct ChallengeTarget: Identifiable { let table: Int; var id: Int { table } }
+    private var gameCenter: GameCenter { .shared }
+
+    init(table: Int, weekly: Bool) {
+        self.selection = table
+        self.weekly = weekly
+    }
+
+    private var leaderboardID: String {
+        selection == 0 ? Leaderboards.total(weekly: weekly) : Leaderboards.table(selection, weekly: weekly)
+    }
+
+    static var demo: Bool {
+        #if DEBUG
+        ProcessInfo.processInfo.arguments.contains("-demoRanking")
+        #else
+        false
+        #endif
+    }
+    private var demo: Bool { Self.demo }
+
+    var body: some View {
+        ZStack {
+            PlayfulBackground()
+            ScrollView {
+                VStack(spacing: 16) {
+                    Text(weekly ? "Tuần này" : "Mọi thời điểm")
+                        .font(.kid(15, .black)).foregroundStyle(.white)
+                        .padding(.horizontal, 16).padding(.vertical, 7)
+                        .background(Capsule().fill(Theme.green))
+                        .overlay(Capsule().stroke(Theme.greenDark, lineWidth: 2))
                     content
                 }
                 .padding(20)
@@ -41,7 +138,7 @@ struct RankingView: View {
             }
         }
         .safeAreaInset(edge: .bottom) { bottomBar }
-        .kidNavTitle("Xếp hạng")
+        .kidNavTitle(selection == 0 ? "Tổng 9 bảng" : "Bảng \(selection)")
         .onAppear {
             if !demo { gameCenter.signIn() }
             #if DEBUG
@@ -49,55 +146,12 @@ struct RankingView: View {
             if let i = args.firstIndex(of: "-challenge"), i + 1 < args.count, let n = Int(args[i + 1]) {
                 challenge = ChallengeTarget(table: n)
             }
-            if let i = args.firstIndex(of: "-rankTable"), i + 1 < args.count, let n = Int(args[i + 1]) { selection = n }
             #endif
         }
         .task(id: "\(leaderboardID)|\(gameCenter.isSignedIn)") { await reload() }
-        .onChange(of: gameCenter.status) { _, status in
-            if status == .signedIn, !syncedAfterSignIn {
-                syncedAfterSignIn = true
-                Task {
-                    try? await gameCenter.submit(records.allSubmissions())
-                    await reload()
-                }
-            }
-        }
         .fullScreenCover(item: $challenge, onDismiss: { Task { await reload() } }) { target in
-            ChallengeView(table: target.table) { selection = target.table }
+            ChallengeView(table: target.table)
         }
-    }
-
-    // MARK: - Chọn bảng
-
-    private var tablePicker: some View {
-        ScrollViewReader { proxy in
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 8) {
-                    chip(0, "Tổng").id(0)
-                    ForEach(1...9, id: \.self) { chip($0, "Bảng \($0)").id($0) }
-                }
-                .padding(.vertical, 4)
-            }
-            .onChange(of: selection, initial: true) { _, value in
-                withAnimation { proxy.scrollTo(value, anchor: .center) }
-            }
-        }
-    }
-
-    private func chip(_ value: Int, _ title: String) -> some View {
-        let on = selection == value
-        return Button {
-            SoundFX.shared.play(.tap)
-            selection = value
-        } label: {
-            Text(title)
-                .font(.kid(16, .heavy))
-                .foregroundStyle(on ? .white : Theme.ink)
-                .padding(.horizontal, 16).padding(.vertical, 10)
-                .background(Capsule().fill(on ? Theme.green : .white))
-                .overlay(Capsule().stroke(on ? Theme.greenDark : Theme.ink.opacity(0.25), lineWidth: 2))
-        }
-        .buttonStyle(PressScaleStyle())
     }
 
     // MARK: - Nội dung
@@ -159,6 +213,7 @@ struct RankingView: View {
 
     private func reload() async {
         errorText = nil
+        #if DEBUG
         if demo {
             board = GameCenter.demoBoard(seed: selection + (weekly ? 0 : 10))
             if selection == 0, var b = board {
@@ -168,6 +223,7 @@ struct RankingView: View {
             }
             return
         }
+        #endif
         guard gameCenter.isSignedIn else { return }
         loading = true
         defer { loading = false }
