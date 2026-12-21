@@ -348,7 +348,7 @@ struct PracticeView: View {
 
 // MARK: - Phép tính
 
-private struct Equation: View {
+struct Equation: View {
     let question: Question
     let phase: PracticeSession.Phase
     let typed: String
@@ -464,7 +464,7 @@ private struct ChoiceGrid: View {
 
 // MARK: - Bàn phím số
 
-private struct NumberPad: View {
+struct NumberPad: View {
     let canSubmit: Bool
     let keyHeight: CGFloat
     let onDigit: (Int) -> Void

@@ -4,6 +4,7 @@ import SwiftUI
 struct BangCuuChuongApp: App {
     @State private var progress = ProgressStore()
     @State private var settings = SettingsStore()
+    @State private var challenges = ChallengeStore()
 
     init() {
         UserDefaults.standard.register(defaults: [Prefs.soundOn: true, Prefs.voiceOn: true])
@@ -14,6 +15,7 @@ struct BangCuuChuongApp: App {
             RootView()
                 .environment(progress)
                 .environment(settings)
+                .environment(challenges)
                 .preferredColorScheme(.light)
                 .tint(Theme.ink)
         }
@@ -25,6 +27,7 @@ enum Route: Hashable {
     case table(Int)
     case practice(preset: Int?)
     case achievements
+    case ranking
 }
 
 struct RootView: View {
@@ -40,6 +43,7 @@ struct RootView: View {
                     case .table(let n): TableDetailView(table: n)
                     case .practice(let preset): PracticeSetupView(preset: preset)
                     case .achievements: AchievementsView()
+                    case .ranking: RankingView()
                     }
                 }
         }
@@ -58,6 +62,7 @@ struct RootView: View {
         if value == "learn" { path = [.learn] }
         if value == "achievements" { path = [.achievements] }
         if value == "practice" { path = [.practice(preset: nil)] }
+        if value == "ranking" { path = [.ranking] }
         if value.hasPrefix("table"), let n = Int(value.dropFirst(5)) { path = [.learn, .table(n)] }
     }
     #endif

@@ -52,6 +52,11 @@ LUYỆN TẬP MỖI LẦN MỘT CÂU
 • Trả lời sai thì làm lại đến khi đúng, có gợi ý từ lần sai thứ hai
 • Câu sai được hỏi lại sau vài câu để nhớ lâu hơn
 
+THI ĐẤU & XẾP HẠNG
+• Thi tính giờ từng bảng nhân: 10 phép xáo trộn, ai nhanh nhất đứng đầu
+• Bảng xếp hạng cho từng bảng và bảng tổng 9 bảng, theo tuần và mọi thời điểm
+• Dùng Game Center của Apple, không cần tạo tài khoản
+
 THÀNH TÍCH
 • Sao cho từng bảng nhân
 • Bảng màu 90 phép tính cho biết phép nào đã thuộc, phép nào cần ôn thêm
@@ -66,8 +71,8 @@ AN TÂM SỬ DỤNG
 ## What's New
 
 ```
-• Tiến độ học tự đồng bộ qua iCloud giữa iPhone và iPad dùng chung Apple ID, không cần tạo tài khoản.
-• Không đăng nhập iCloud thì vẫn lưu trên máy như trước.
+• Mới: Thi đấu & xếp hạng! Thi tính giờ từng bảng nhân, so tài trên bảng xếp hạng Game Center theo từng bảng và tổng 9 bảng, theo tuần và mọi thời điểm.
+• Tiến độ học tự đồng bộ qua iCloud giữa iPhone và iPad dùng chung Apple ID.
 ```
 
 ## Ghi chú cho người duyệt (App Review Notes)
@@ -89,6 +94,9 @@ KEY FACTS
 • No analytics or third-party SDKs, no external links
 • No data collection; progress is stored on the device and synced via the user's own iCloud (Apple ID on the device) — the developer cannot access it
 • Works fully offline
+
+LEADERBOARDS (GAME CENTER)
+"Thi đấu & xếp hạng" (Home screen) uses Game Center leaderboards: a timed run of the 10 facts of one multiplication table; the fastest time ranks first. There are 10 leaderboards (tables 1–9 and the total of all 9) in two versions: weekly (recurring) and all-time. Game Center sign-in is optional: without it the player can still race and records are kept on the device. Player names shown are Game Center nicknames.
 
 PERMISSIONS
 Microphone and Speech Recognition are requested ONLY if the user selects the optional "Nói" (speak the answer) mode in Practice settings. The recognized text is used only to check the spoken number and is never stored or transmitted by the app. All other modes work without any permission.

@@ -33,16 +33,20 @@ final class PracticeSession: Identifiable {
     private(set) var secondsLeft = 0
     private(set) var startedAt = Date()
     private(set) var finishedAt: Date?
+    /// Lúc trả lời đúng gần nhất (lượt thi tính giờ đến câu đúng cuối cùng).
+    private(set) var lastCorrectAt: Date?
 
     @ObservationIgnored var onAnswer: (@MainActor (Fact, Bool) -> Void)?
     @ObservationIgnored private var timerTask: Task<Void, Never>?
     @ObservationIgnored private var advanceTask: Task<Void, Never>?
     @ObservationIgnored private let seed: UInt64?
+    @ObservationIgnored private let advanceDelay: Duration
 
-    init(settings: PracticeSettings, facts: [Fact]? = nil, seed: UInt64? = nil) {
+    init(settings: PracticeSettings, facts: [Fact]? = nil, seed: UInt64? = nil, advanceDelay: Duration = .milliseconds(900)) {
         self.settings = settings
         self.customFacts = facts
         self.seed = seed
+        self.advanceDelay = advanceDelay
         self.deck = QuestionDeck(settings: settings, facts: facts, seed: seed)
         advance()
     }
@@ -86,6 +90,7 @@ final class PracticeSession: Identifiable {
                 onAnswer?(q.fact, true)
             }
             phase = .correct
+            lastCorrectAt = Date()
             scheduleAdvance()
         } else if settings.tryUntilCorrect {
             if firstAttempt {
@@ -168,8 +173,9 @@ final class PracticeSession: Identifiable {
     private func scheduleAdvance() {
         advanceTask?.cancel()
         let id = question?.id
+        let delay = advanceDelay
         advanceTask = Task { [weak self] in
-            try? await Task.sleep(for: .milliseconds(900))
+            try? await Task.sleep(for: delay)
             guard !Task.isCancelled, let self, self.question?.id == id, self.phase == .correct else { return }
             self.advance()
         }

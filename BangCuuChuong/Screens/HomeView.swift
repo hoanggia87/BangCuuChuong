@@ -28,6 +28,11 @@ struct HomeView: View {
                     }
                     .buttonStyle(ChunkyButtonStyle.accent)
 
+                    NavigationLink(value: Route.ranking) {
+                        MenuLabel(title: "Thi đấu & xếp hạng", subtitle: "Ai thuộc bảng nhân nhanh nhất?")
+                    }
+                    .buttonStyle(ChunkyButtonStyle(color: Theme.ink, edgeColor: .black))
+
                     NavigationLink(value: Route.achievements) {
                         MenuLabel(title: "Thành tích", subtitle: "Đã thuộc được bao nhiêu phép tính?")
                     }

@@ -343,3 +343,83 @@ struct SyncTests {
         #expect(ProgressStore(defaults: defaults, cloud: nil).level(a) == 1)
     }
 }
+
+// MARK: - Thi đấu & xếp hạng
+
+struct ChallengeTests {
+    @Test func personalAndWeeklyBests() {
+        var book = ChallengeBook()
+        let first = book.record(table: 7, time: 1500, week: 3)
+        #expect(first.isPersonalBest && first.isWeeklyBest && first.previousBest == nil)
+        let slower = book.record(table: 7, time: 1700, week: 3)
+        #expect(!slower.isPersonalBest && !slower.isWeeklyBest && slower.previousBest == 1500)
+        let faster = book.record(table: 7, time: 1400, week: 3)
+        #expect(faster.isPersonalBest && book.best[7] == 1400)
+        // Sang tuần mới: kỷ lục tuần làm lại từ đầu, kỷ lục mọi thời điểm giữ nguyên
+        let nextWeek = book.record(table: 7, time: 1600, week: 4)
+        #expect(!nextWeek.isPersonalBest && nextWeek.isWeeklyBest)
+        #expect(book.best[7] == 1400 && book.weekBest(table: 7, week: 4) == 1600)
+        #expect(book.weekBest(table: 7, week: 5) == nil)
+    }
+
+    @Test func totalNeedsAllNineTables() {
+        var book = ChallengeBook()
+        for t in 1...8 { _ = book.record(table: t, time: 1000 + t, week: 0) }
+        #expect(book.total == nil && book.completedTables == 8)
+        let last = book.record(table: 9, time: 1009, week: 0)
+        #expect(last.total == (1...9).map { 1000 + $0 }.reduce(0, +))
+        #expect(last.weeklyTotal == last.total)
+        _ = book.record(table: 1, time: 900, week: 1)       // tuần mới mới có 1 bảng
+        #expect(book.weeklyTotal(week: 1) == nil)
+        #expect(book.total == (1...9).map { 1000 + $0 }.reduce(0, +) - 1001 + 900)
+    }
+
+    @Test func submissionsIncludeTotalsOnlyWhenComplete() {
+        var book = ChallengeBook()
+        let o = book.record(table: 3, time: 1234, week: 0)
+        let ids = ChallengeStore.submissions(table: 3, outcome: o).map(\.id)
+        #expect(ids == [Leaderboards.table(3, weekly: false), Leaderboards.table(3, weekly: true)])
+        for t in [1, 2, 4, 5, 6, 7, 8] { _ = book.record(table: t, time: 1000, week: 0) }
+        let full = book.record(table: 9, time: 1000, week: 0)
+        #expect(ChallengeStore.submissions(table: 9, outcome: full).map(\.id).contains(Leaderboards.total(weekly: true)))
+    }
+
+    @Test func formatting() {
+        #expect(RaceTime.format(1234) == "12,34 giây")
+        #expect(RaceTime.format(507) == "5,07 giây")
+        #expect(RaceTime.format(12512) == "2:05,12")
+        #expect(RaceTime.centiseconds(12.344) == 1234)
+        #expect(Leaderboards.table(7, weekly: true) == "vn.hoanggia.bangcuuchuong.tuan.bang7")
+        #expect(Leaderboards.total(weekly: false) == "vn.hoanggia.bangcuuchuong.tong")
+    }
+
+    @Test func weekStartsMondayMidnightVietnam() {
+        let anchor = Leaderboards.weekAnchor
+        #expect(Leaderboards.weekIndex(anchor) == 0)
+        #expect(Leaderboards.weekIndex(anchor.addingTimeInterval(-1)) == -1)
+        #expect(Leaderboards.weekIndex(anchor.addingTimeInterval(7 * 86400 - 1)) == 0)
+        #expect(Leaderboards.weekIndex(anchor.addingTimeInterval(7 * 86400)) == 1)
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TimeZone(identifier: "Asia/Ho_Chi_Minh")!
+        let c = cal.dateComponents([.weekday, .hour, .minute], from: anchor)
+        #expect(c.weekday == 2 && c.hour == 0 && c.minute == 0)   // thứ Hai 00:00
+    }
+}
+
+@MainActor
+struct ChallengeSessionTests {
+    @Test func challengeAsksAllTenOnceAndRecordsFinishTime() {
+        let session = PracticeSession(settings: ChallengeView.settings(for: 7), seed: 30, advanceDelay: .milliseconds(1))
+        var asked: Set<Int> = []
+        while session.phase != .finished, let q = session.question {
+            asked.insert(q.fact.multiplier)
+            #expect(q.fact.table == 7 && q.kind == .product)
+            session.submit(q.answer + 1)              // sai thì phải làm lại, không bị hỏi thêm câu
+            session.submit(q.answer)
+            session.advance()
+        }
+        #expect(asked == Set(1...10))
+        #expect(session.answeredCount == 10 && session.correctCount == 0)
+        #expect(session.lastCorrectAt != nil)
+    }
+}
