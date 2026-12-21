@@ -1,11 +1,14 @@
-# Tự đăng "Mẹo nhớ bảng cửu chương" lên fanpage
+# Tự đăng bài lên fanpage: "Mẹo nhớ" và "Tính năng"
 
-Mỗi ngày **20:00 giờ Việt Nam**, GitHub Actions (`.github/workflows/fanpage.yml`) chạy `tools/fb/post_tip.mjs`:
-đọc các bài đã đăng trên fanpage, tìm "Mẹo nhớ #N:" mới nhất rồi đăng mẹo N+1 (ảnh + nội dung). Mỗi ngày tối đa một mẹo.
+Mỗi ngày **20:00 giờ Việt Nam**, GitHub Actions (`.github/workflows/fanpage.yml`) chạy `tools/fb/post_tip.mjs`.
+Lịch đăng: **cứ 3 "Mẹo nhớ" thì xen 1 "Tính năng"** (30 mẹo + 12 tính năng = 42 ngày). Script đọc bài đã đăng trên fanpage,
+tìm "Mẹo nhớ #N:" hoặc "Tính năng #N:" mới nhất rồi đăng bài kế tiếp trong lịch. Mỗi ngày tối đa một bài.
 
-- Nội dung: `social/tips.json` (tiêu đề, giải thích, ví dụ, câu thêm).
-- Ảnh: `docs/social/meo-XX.jpg` (1080×1350), đăng qua GitHub Pages để Facebook lấy ảnh.
-- Kiểm tra phép tính: `python3 social/check_tips.py` (workflow cũng chạy trước khi đăng).
+- Mẹo nhớ: `social/tips.json` (tiêu đề, giải thích, ví dụ, câu thêm) → ảnh `docs/social/meo-XX.jpg`.
+- Tính năng: `social/features.json` (tiêu đề, giải thích, 2–4 ý, ảnh màn hình trong `social/screens/`) → ảnh `docs/social/tinh-nang-XX.jpg`.
+- Ảnh 1080×1350, đăng qua GitHub Pages để Facebook lấy ảnh.
+- Kiểm tra nội dung: `python3 social/check_tips.py` (phép tính, ảnh màn hình, không dùng chữ "bé"; workflow cũng chạy trước khi đăng).
+- Xem trước bài kế tiếp: `node tools/fb/post_tip.mjs --dry-run --after tip:3` (giả sử bài cuối là Mẹo nhớ #3).
 
 ## Cài đặt lần đầu (chỉ làm một lần)
 
@@ -22,15 +25,16 @@ Mỗi ngày **20:00 giờ Việt Nam**, GitHub Actions (`.github/workflows/fanpa
 
 **FB_PAGE_TOKEN giống mật khẩu fanpage**: không dán vào chat, email hay commit. Đổi mật khẩu Facebook hoặc gỡ app thì mã hết hiệu lực; khi đó workflow báo lỗi và GitHub gửi email, chỉ cần làm lại bước 3–6.
 
-## Thêm mẹo mới
+## Thêm mẹo hoặc tính năng mới
 
-1. Thêm mục vào `social/tips.json` (id tiếp theo).
+1. Thêm mục vào `social/tips.json` hoặc `social/features.json` (id tiếp theo). Tính năng mới cần ảnh màn hình trong `social/screens/`
+   (chụp bằng simulator với các cờ debug trong `docs/PHAT-HANH.md`, ví dụ `-demoVoice`, `-demoResult`, `-hideAnswers`, `-timer 10`, `-missing`).
 2. `python3 social/check_tips.py`
-3. `swift social/render.swift social/tips.json docs/social`
-4. Commit và push. Lần chạy kế tiếp sẽ đăng mẹo mới.
+3. `swift social/render.swift` (hoặc `swift social/render.swift tips` / `features` để vẽ một loại)
+4. Commit và push. Bài mới tự vào cuối lịch.
 
 ## Lưu ý
 
 - Với repo public, GitHub **tự tắt lịch chạy sau 60 ngày repo không có commit** (có gửi email cảnh báo). Chỉ cần thêm mẹo mới hoặc bấm *Enable workflow* trong tab Actions.
 - Hết mẹo thì workflow chỉ ghi "Đã đăng hết" và không đăng gì.
-- Đăng tay một mẹo cụ thể: Run workflow → điền *tip_id*, chọn *force*.
+- Đăng tay một bài cụ thể: Run workflow → *tip_id* điền `12` (Mẹo nhớ #12) hoặc `f3` (Tính năng #3), chọn *force*.

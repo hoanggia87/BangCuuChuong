@@ -37,7 +37,12 @@ struct PracticeView: View {
         }
         .onAppear {
             readQuestionIfNeeded()
-            if usesVoice { AppAudio.useMicrophone(true) }
+            #if DEBUG
+            let demoVoice = ProcessInfo.processInfo.arguments.contains("-demoVoice")
+            #else
+            let demoVoice = false
+            #endif
+            if usesVoice && !demoVoice { AppAudio.useMicrophone(true) }
             listenSoon(after: .milliseconds(500))
         }
         .onDisappear {
@@ -280,6 +285,12 @@ struct PracticeView: View {
     /// Tự bật micro cho câu hiện tại, sau khi giọng đọc của app nói xong (để micro không nghe nhầm).
     private func listenSoon(after delay: Duration) {
         guard usesVoice, session.phase == .asking, !voice.isUnusable else { return }
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-demoVoice") {
+            voice.showDemo(heard: "hai mươi tư")
+            return
+        }
+        #endif
         let questionID = session.question?.id
         let tick = session.wrongTick
         listenTask?.cancel()

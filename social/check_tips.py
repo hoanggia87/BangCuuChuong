@@ -1,5 +1,6 @@
-"""Kiểm tra mọi phép tính trong social/tips.json: chạy  python3 social/check_tips.py"""
-import json, re, sys
+"""Kiểm tra nội dung fanpage: mọi phép tính trong social/tips.json, cấu trúc social/features.json.
+Chạy:  python3 social/check_tips.py"""
+import json, os, re, sys
 
 tips = json.load(open(__file__.replace('check_tips.py', 'tips.json')))
 # Ví dụ SAI cố ý trong các mẹo "bắt lỗi" (đáp án đúng được nêu ngay sau trong cùng câu).
@@ -60,6 +61,26 @@ assert all(5 * m % 10 == (0 if m % 2 == 0 else 5) for m in range(1, 11)), 'bản
 pairs = {tuple(sorted((a, b))) for a in range(2, 10) for b in range(2, 10)}
 assert len(pairs) == 36 and len([p for p in pairs if 2 not in p and 5 not in p]) == 21, '36 / 21 phép'
 
+# Bài tính năng: id liên tục, đủ ảnh màn hình, 2–4 ý, độ dài vừa khung ảnh
+here = os.path.dirname(os.path.abspath(__file__))
+features = json.load(open(os.path.join(here, 'features.json')))
+if [f['id'] for f in features] != list(range(1, len(features) + 1)):
+    errors.append('features.json: id phải liên tục 1..n')
+for f in features:
+    if not 2 <= len(f['bullets']) <= 4:
+        errors.append(f'Tính năng #{f["id"]}: cần 2–4 ý, đang có {len(f["bullets"])}')
+    for line in f['title'].split('\n'):
+        if len(line) > 22:
+            errors.append(f'Tính năng #{f["id"]}: dòng tiêu đề quá dài "{line}"')
+    for name in f['screens']:
+        if not os.path.exists(os.path.join(here, 'screens', name + '.jpg')):
+            errors.append(f'Tính năng #{f["id"]}: thiếu ảnh social/screens/{name}.jpg')
+
+# Không dùng chữ "bé" (giữ thống nhất với App Store, xem docs/PHAT-HANH.md)
+for name, data in (('tips.json', tips), ('features.json', features)):
+    if re.search(r'\bbé\b', json.dumps(data, ensure_ascii=False), re.I):
+        errors.append(f'{name}: có chữ "bé", hãy dùng "con" hoặc "học sinh"')
+
 if errors:
     print('\n'.join(errors)); sys.exit(1)
-print(f'OK: {len(tips)} mẹo, {checked} phép tính đều đúng, các quy luật trong tiêu đề đã kiểm bằng cách tính lại bảng.')
+print(f'OK: {len(tips)} mẹo ({checked} phép tính đều đúng, quy luật trong tiêu đề đã kiểm bằng cách tính lại bảng), {len(features)} bài tính năng hợp lệ.')

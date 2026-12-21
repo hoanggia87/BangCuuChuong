@@ -1,4 +1,4 @@
-name: Đăng mẹo lên fanpage
+name: Đăng mẹo lên fanpage   # mẹo nhớ + tính năng app, xen kẽ 3:1
 
 on:
   schedule:
@@ -10,11 +10,11 @@ on:
         type: boolean
         default: true
       force:
-        description: 'Đăng kể cả khi hôm nay đã đăng một mẹo'
+        description: 'Đăng kể cả khi hôm nay đã đăng một bài'
         type: boolean
         default: false
       tip_id:
-        description: 'Đăng đúng mẹo số (để trống = mẹo tiếp theo)'
+        description: 'Đăng đúng bài: 12 = Mẹo nhớ #12, f3 = Tính năng #3 (để trống = bài tiếp theo)'
         required: false
 
 permissions:
@@ -32,9 +32,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Kiểm tra lại các phép tính trong mẹo
+      - name: Kiểm tra lại nội dung (phép tính, ảnh, chính tả)
         run: python3 social/check_tips.py
-      - name: Đăng mẹo tiếp theo
+      - name: Đăng bài tiếp theo
         env:
           FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
           FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}

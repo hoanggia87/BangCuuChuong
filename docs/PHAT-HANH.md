@@ -38,6 +38,12 @@ Bản Debug nhận tham số khi chạy (`xcrun simctl launch <sim> vn.hoanggia.
 | `-showAnswer` | Sai thì hiện đáp án rồi qua câu |
 | `-demoWrong` | Trả lời sai sẵn 2 lần |
 | `-scrollBottom` | Cuộn màn cài đặt xuống cuối |
+| `-missing` / `-readAloud` / `-timer 10` | Dạng 5 × ? = 15 / bật đọc to câu hỏi / đồng hồ 10 giây |
+| `-demoVoice` | Màn "Nói" ở trạng thái đang nghe "hai mươi tư" (không bật micro thật) |
+| `-demoResult` | Làm hết lượt `-facts` (sai câu 2 và 5) rồi hiện màn kết quả |
+| `-hideAnswers` | Màn bảng nhân với "Che kết quả" đang bật |
+
+Chụp bằng `xcrun simctl launch` thì viết tham số trực tiếp; trong zsh, biến kiểu `$F="-facts 3x4"` không bị tách thành hai tham số.
 
 ## Lý do Apple hay từ chối (tránh)
 

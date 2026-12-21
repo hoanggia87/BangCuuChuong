@@ -153,6 +153,14 @@ final class VoiceAnswer {
         }
     }
 
+    #if DEBUG
+    /// Chỉ để chụp ảnh giới thiệu: hiện trạng thái "đang nghe" mà không bật micro.
+    func showDemo(heard text: String) {
+        state = .listening
+        heard = text
+    }
+    #endif
+
     func stop() {
         token += 1
         acceptTask?.cancel()

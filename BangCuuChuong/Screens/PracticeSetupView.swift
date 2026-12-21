@@ -82,6 +82,9 @@ struct PracticeSetupView: View {
             if loaded { store.practice = new }
         }
         .onChange(of: s.answerMode) { _, mode in
+            #if DEBUG
+            if ProcessInfo.processInfo.arguments.contains("-demoVoice") { return }
+            #endif
             if mode == .voice, loaded { Task { _ = await VoiceAnswer.requestPermissions() } }
         }
         .fullScreenCover(item: $session) { session in
@@ -109,21 +112,38 @@ struct PracticeSetupView: View {
             s.tables = Set(args[i + 1].split(separator: ",").compactMap { Int($0) })
         }
         if args.contains("-showAnswer") { s.tryUntilCorrect = false }
-        if let i = args.firstIndex(of: "-facts"), i + 1 < args.count {
-            // Ví dụ: -facts 3x4,6x7 → luyện đúng các phép này theo thứ tự (để chụp ảnh).
-            let facts = args[i + 1].split(separator: ",").compactMap { item -> Fact? in
-                let parts = item.split(separator: "x").compactMap { Int($0) }
-                return parts.count == 2 ? Fact(table: parts[0], multiplier: parts[1]) : nil
+        if args.contains("-missing") { s.kind = .missing }
+        if args.contains("-readAloud") { s.readAloud = true }
+        if let i = args.firstIndex(of: "-timer"), i + 1 < args.count, let sec = Int(args[i + 1]) { s.secondsPerQuestion = sec }
+        // Đợi màn cài đặt trượt vào xong rồi mới mở màn luyện tập (mở sớm quá iOS sẽ bỏ qua).
+        Task {
+            try? await Task.sleep(for: .milliseconds(900))
+            if let i = args.firstIndex(of: "-facts"), i + 1 < args.count {
+                // Ví dụ: -facts 3x4,6x7 → luyện đúng các phép này theo thứ tự (để chụp ảnh).
+                let facts = args[i + 1].split(separator: ",").compactMap { item -> Fact? in
+                    let parts = item.split(separator: "x").compactMap { Int($0) }
+                    return parts.count == 2 ? Fact(table: parts[0], multiplier: parts[1]) : nil
+                }
+                s.order = .sequential
+                let demo = PracticeSession(settings: s, facts: facts)
+                demo.onAnswer = { [progress] fact, correct in progress.record(fact, correct: correct) }
+                session = demo
             }
-            s.order = .sequential
-            let demo = PracticeSession(settings: s, facts: facts)
-            demo.onAnswer = { [progress] fact, correct in progress.record(fact, correct: correct) }
-            session = demo
-        }
-        if args.contains("-autostart") { start() }
-        if args.contains("-demoWrong") {
-            session?.submit(-1)
-            if let wrong = session?.question?.choices.first(where: { $0 != session?.question?.answer }) { session?.submit(wrong) }
+            if args.contains("-autostart") { start() }
+            if args.contains("-demoResult"), let demo = session {
+                // Làm hết lượt: câu thứ 2 và thứ 5 trả lời sai một lần, rồi xem màn kết quả.
+                var n = 0
+                while demo.phase != .finished, let q = demo.question {
+                    n += 1
+                    if n == 2 || n == 5 { demo.submit(q.answer + 1) }
+                    demo.submit(q.answer)
+                    demo.advance()
+                }
+            }
+            if args.contains("-demoWrong") {
+                session?.submit(-1)
+                if let wrong = session?.question?.choices.first(where: { $0 != session?.question?.answer }) { session?.submit(wrong) }
+            }
         }
         #endif
     }

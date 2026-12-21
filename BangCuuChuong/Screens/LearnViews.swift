@@ -102,6 +102,10 @@ struct TableDetailView: View {
         #if DEBUG
         .onAppear {
             let args = ProcessInfo.processInfo.arguments
+            if args.contains("-hideAnswers") {
+                hideAnswers = true
+                revealed = [1, 2, 3]
+            }
             if let i = args.firstIndex(of: "-expand"), i + 1 < args.count, let m = Int(args[i + 1]) {
                 revealed.insert(m)
                 expanded = m

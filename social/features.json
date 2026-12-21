@@ -1,0 +1,147 @@
+[
+  {
+    "id": 1,
+    "title": "Trả lời bằng\ngiọng nói",
+    "body": "Bật chế độ \"Nói\", con chỉ cần nói đáp án, không phải bấm.",
+    "bullets": [
+      "Micro tự bật ở mỗi câu; sai thì app nghe lại để con nói lại",
+      "Hiểu cách nói tự nhiên: \"chín\", \"hai mươi tư\", \"bốn lăm\"",
+      "Chờ app đọc xong câu hỏi mới nghe, không bị nhầm"
+    ],
+    "screens": ["voice"],
+    "extra": "Cách bật: Luyện tập → Cách trả lời → Nói. Lần đầu máy hỏi quyền dùng micro. Nên luyện ở chỗ yên tĩnh."
+  },
+  {
+    "id": 2,
+    "title": "App đọc to\ntừng câu hỏi",
+    "body": "Giọng đọc tiếng Việt có sẵn trên iPhone, iPad, hợp với con chưa đọc nhanh.",
+    "bullets": [
+      "Bật \"Đọc to câu hỏi\" trong phần Luyện tập",
+      "Bấm biểu tượng loa để nghe lại câu hỏi bất cứ lúc nào",
+      "Sai thì app nhắc \"Chưa đúng rồi, thử lại nhé!\""
+    ],
+    "screens": ["readaloud"],
+    "extra": "Giọng đọc chạy ngay trên máy, không cần mạng. Có thể tắt ở nút \"Giọng đọc\" trên trang chủ."
+  },
+  {
+    "id": 3,
+    "title": "Sai thì thử lại,\ncó gợi ý",
+    "body": "Câu hỏi giữ nguyên đến khi con trả lời đúng mới sang câu tiếp.",
+    "bullets": [
+      "Đáp án đã chọn sai bị gạch đi, không chọn lại được",
+      "Từ lần sai thứ hai có gợi ý bằng hình chấm tròn",
+      "Sao chỉ tính khi đúng ngay lần đầu"
+    ],
+    "screens": ["tryagain"],
+    "extra": "Con không bị \"qua bài\" khi chưa hiểu, mà được dẫn dắt từng bước đến đáp án đúng."
+  },
+  {
+    "id": 4,
+    "title": "Chạm để nghe,\nnhìn để hiểu",
+    "body": "Phần Học có đủ 9 bảng nhân, mỗi phép tính đều có giải thích.",
+    "bullets": [
+      "Chạm từng dòng để nghe đọc \"4 nhân 3 bằng 12\"",
+      "Xem phép cộng lặp lại: 4 + 4 + 4 = 12",
+      "Hình chấm tròn cho con hiểu phép nhân là gì"
+    ],
+    "screens": ["learn"],
+    "extra": "Hiểu rồi mới thuộc sẽ nhớ lâu hơn nhiều so với học vẹt."
+  },
+  {
+    "id": 5,
+    "title": "Che kết quả\nđể tự kiểm tra",
+    "body": "Ôn lại bảng nhân như cách ba mẹ che vở cho con đọc thuộc lòng.",
+    "bullets": [
+      "Bấm \"Che kết quả\", chạm dòng nào thì hiện dòng đó",
+      "\"Đọc cả bảng\" đọc lần lượt 10 phép tính",
+      "Hợp để ôn nhanh trước giờ đi ngủ hay trên xe"
+    ],
+    "screens": ["hide"],
+    "extra": "Mẹo nhỏ: cho con đọc trước, rồi chạm để xem đúng hay sai."
+  },
+  {
+    "id": 6,
+    "title": "Câu hỏi ngược:\n5 × ? = 15",
+    "body": "Ngoài dạng quen thuộc 5 × 3 = ?, app còn hỏi ngược để con hiểu sâu hơn.",
+    "bullets": [
+      "Dạng 5 × ? = 15 rèn tư duy, chuẩn bị cho phép chia",
+      "Chọn \"Trộn cả hai\" để luyện đa dạng",
+      "Dùng được với cả ba cách trả lời"
+    ],
+    "screens": ["missing"],
+    "extra": "Cách bật: Luyện tập → Dạng câu hỏi → 5 × ? = 15 hoặc Trộn cả hai."
+  },
+  {
+    "id": 7,
+    "title": "Lượt luyện\ntheo ý ba mẹ",
+    "body": "Mỗi lượt luyện tập đều chỉnh được cho vừa sức con.",
+    "bullets": [
+      "Chọn một bảng hay nhiều bảng cùng lúc",
+      "Hỏi lần lượt 1 → 10 hoặc xáo trộn",
+      "10, 20, 30 câu, mỗi phép một lần hoặc không giới hạn",
+      "Chọn đáp án, tự bấm số hoặc nói"
+    ],
+    "screens": ["setup"],
+    "extra": "Mới học thì chọn một bảng, lần lượt, 10 câu. Đã quen thì chọn nhiều bảng và xáo trộn."
+  },
+  {
+    "id": 8,
+    "title": "Đồng hồ\nthử thách",
+    "body": "Khi con đã thuộc, thêm đồng hồ để luyện phản xạ nhanh hơn.",
+    "bullets": [
+      "Chọn Tắt, 15, 10 hoặc 5 giây mỗi câu",
+      "Hết giờ app hiện đáp án đúng để con nhớ",
+      "Thanh thời gian đổi màu khi sắp hết giờ"
+    ],
+    "screens": ["timer"],
+    "extra": "Đừng bật đồng hồ khi con mới học: hãy để con hiểu và thuộc trước, rồi mới tăng tốc."
+  },
+  {
+    "id": 9,
+    "title": "Biết câu nào sai,\nluyện lại ngay",
+    "body": "Hết mỗi lượt, app tổng kết để con biết mình cần ôn phép nào.",
+    "bullets": [
+      "Số câu đúng ngay, chuỗi đúng liên tiếp, thời gian",
+      "Danh sách \"Cần ôn thêm\" những phép làm sai",
+      "Bấm \"Luyện lại câu sai\" để ôn riêng những phép đó"
+    ],
+    "screens": ["result"],
+    "extra": "Ngay trong lượt luyện, câu sai cũng được hỏi lại sau vài câu để con nhớ lâu hơn."
+  },
+  {
+    "id": 10,
+    "title": "Thành tích\n90 phép tính",
+    "body": "Một bảng màu cho thấy con đã thuộc những phép nào.",
+    "bullets": [
+      "Mỗi phép đổi màu dần: chưa học, đang học, khá, thuộc rồi",
+      "Mỗi bảng tối đa 3 sao, đủ 9 bảng là 27 sao",
+      "Nhìn là biết cần ôn tiếp phép nào"
+    ],
+    "screens": ["achievements"],
+    "extra": "Đúng ngay lần đầu thì phép đó lên một mức, sai thì xuống một mức. Thuộc thật mới xanh hết được."
+  },
+  {
+    "id": 11,
+    "title": "An tâm cho\nba mẹ",
+    "body": "Một app học tập đúng nghĩa: không có gì làm phiền giờ học của con.",
+    "bullets": [
+      "Miễn phí, không quảng cáo, không mua trong ứng dụng",
+      "Không cần tài khoản, không cần mạng",
+      "Không thu thập dữ liệu của con"
+    ],
+    "screens": ["home"],
+    "extra": "Chính sách quyền riêng tư: https://hoanggia87.github.io/BangCuuChuong/privacy.html"
+  },
+  {
+    "id": 12,
+    "title": "Học trên iPad,\nxem trên iPhone",
+    "body": "Tiến độ học tự đồng bộ qua iCloud giữa các máy dùng chung Apple ID.",
+    "bullets": [
+      "Không cần tạo tài khoản, dùng Apple ID trên máy",
+      "Học máy nào cũng cộng vào cùng một bảng thành tích",
+      "Không đăng nhập iCloud vẫn lưu trên máy như bình thường"
+    ],
+    "screens": ["achievements", "ipad-achievements"],
+    "extra": "Có từ phiên bản 1.0.1. Nhớ cập nhật app trên App Store."
+  }
+]
