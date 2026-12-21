@@ -1,0 +1,372 @@
+[
+  {
+    "id": 1,
+    "title": "Bảng 9: cộng các chữ số\nluôn bằng 9",
+    "body": "Lấy kết quả bất kỳ của bảng 9, cộng hai chữ số lại với nhau, bạn sẽ luôn được 9.",
+    "examples": [
+      { "left": "9 × 2 = 18", "right": "1 + 8 = 9" },
+      { "left": "9 × 3 = 27", "right": "2 + 7 = 9" },
+      { "left": "9 × 4 = 36", "right": "3 + 6 = 9" },
+      { "left": "9 × 5 = 45", "right": "4 + 5 = 9" },
+      { "left": "9 × 6 = 54", "right": "5 + 4 = 9" },
+      { "left": "9 × 7 = 63", "right": "6 + 3 = 9" },
+      { "left": "9 × 8 = 72", "right": "7 + 2 = 9" },
+      { "left": "9 × 9 = 81", "right": "8 + 1 = 9" }
+    ],
+    "extra": "Mẹo bắt lỗi: nếu con tính 9 × 7 = 62, cộng lại 6 + 2 = 8 chứ không phải 9, vậy là sai rồi. Đáp án đúng là 63."
+  },
+  {
+    "id": 2,
+    "title": "Đổi chỗ hai số,\nkết quả không đổi",
+    "body": "Thuộc 3 × 7 là biết luôn 7 × 3. Nhờ vậy, số phép cần nhớ giảm đi gần một nửa.",
+    "examples": [
+      { "left": "3 × 7 = 21", "right": "7 × 3 = 21" },
+      { "left": "4 × 9 = 36", "right": "9 × 4 = 36" },
+      { "left": "6 × 8 = 48", "right": "8 × 6 = 48" },
+      { "left": "2 × 9 = 18", "right": "9 × 2 = 18" },
+      { "left": "5 × 7 = 35", "right": "7 × 5 = 35" }
+    ],
+    "extra": "Khi con quên 8 × 3, hãy hỏi: \"3 × 8 bằng mấy?\". Bảng 3 thường dễ nhớ hơn bảng 8."
+  },
+  {
+    "id": 3,
+    "title": "Bảng 2 chính là\ngấp đôi",
+    "body": "Nhân với 2 nghĩa là cộng số đó với chính nó.",
+    "examples": [
+      { "left": "2 × 6 = 12", "right": "6 + 6 = 12" },
+      { "left": "2 × 7 = 14", "right": "7 + 7 = 14" },
+      { "left": "2 × 8 = 16", "right": "8 + 8 = 16" },
+      { "left": "2 × 9 = 18", "right": "9 + 9 = 18" }
+    ],
+    "extra": "Trẻ thường đã quen phép cộng \"số đôi\" như 7 + 7 từ lớp 1, nên bảng 2 là bảng dễ bắt đầu nhất."
+  },
+  {
+    "id": 4,
+    "title": "Bảng 5: kết quả luôn\ntận cùng là 0 hoặc 5",
+    "body": "Nhân 5 với số chẵn thì tận cùng là 0, với số lẻ thì tận cùng là 5.",
+    "examples": [
+      { "left": "5 × 3 = 15", "right": "3 lẻ → 5" },
+      { "left": "5 × 4 = 20", "right": "4 chẵn → 0" },
+      { "left": "5 × 7 = 35", "right": "7 lẻ → 5" },
+      { "left": "5 × 8 = 40", "right": "8 chẵn → 0" },
+      { "left": "5 × 9 = 45", "right": "9 lẻ → 5" }
+    ],
+    "extra": "Thấy kết quả bảng 5 tận cùng khác 0 và 5 là biết ngay đã tính sai."
+  },
+  {
+    "id": 5,
+    "title": "Bảng 9 trên\n10 ngón tay",
+    "body": "Xoè 10 ngón tay. Tính 9 × 4 thì gập ngón thứ 4: bên trái còn 3 ngón (hàng chục), bên phải còn 6 ngón (hàng đơn vị).",
+    "examples": [
+      { "left": "9 × 3 = 27", "right": "gập ngón 3 → 2 | 7" },
+      { "left": "9 × 4 = 36", "right": "gập ngón 4 → 3 | 6" },
+      { "left": "9 × 7 = 63", "right": "gập ngón 7 → 6 | 3" },
+      { "left": "9 × 8 = 72", "right": "gập ngón 8 → 7 | 2" }
+    ],
+    "extra": "Đếm ngón từ trái sang phải. Mẹo này đúng cho 9 × 1 đến 9 × 10, con có thể tự kiểm tra bất cứ lúc nào."
+  },
+  {
+    "id": 6,
+    "title": "Bảng 4 = gấp đôi\nrồi gấp đôi lần nữa",
+    "body": "Nhân 4 cũng như nhân 2 hai lần liền.",
+    "examples": [
+      { "left": "4 × 3 = 12", "right": "3 → 6 → 12" },
+      { "left": "4 × 6 = 24", "right": "6 → 12 → 24" },
+      { "left": "4 × 7 = 28", "right": "7 → 14 → 28" },
+      { "left": "4 × 9 = 36", "right": "9 → 18 → 36" }
+    ],
+    "extra": "Ví dụ 4 × 7: gấp đôi 7 được 14, gấp đôi 14 được 28."
+  },
+  {
+    "id": 7,
+    "title": "5, 6, 7, 8 và\n1, 2, 3, 4",
+    "body": "Đọc liền bốn số 5 – 6 – 7 – 8 là nhớ ngay 56 = 7 × 8. Tương tự 1 – 2 – 3 – 4 cho 12 = 3 × 4.",
+    "examples": [
+      { "left": "56 = 7 × 8", "right": "5, 6, 7, 8" },
+      { "left": "12 = 3 × 4", "right": "1, 2, 3, 4" }
+    ],
+    "extra": "7 × 8 là một trong những phép hay bị nhầm nhất. Chỉ cần nhớ dãy 5, 6, 7, 8 là xong."
+  },
+  {
+    "id": 8,
+    "title": "Bảng 9 = nhân 10\nrồi bớt đi một lần",
+    "body": "Muốn tính 9 × 7, lấy 7 × 10 = 70 rồi trừ đi 7.",
+    "examples": [
+      { "left": "9 × 3 = 27", "right": "30 − 3 = 27" },
+      { "left": "9 × 6 = 54", "right": "60 − 6 = 54" },
+      { "left": "9 × 7 = 63", "right": "70 − 7 = 63" },
+      { "left": "9 × 8 = 72", "right": "80 − 8 = 72" }
+    ],
+    "extra": "Nhân 10 thì dễ, trừ đi một lần cũng dễ. Ghép lại là ra bảng 9."
+  },
+  {
+    "id": 9,
+    "title": "Bảng 6 nhân số chẵn:\nkết quả tận cùng giống nhau",
+    "body": "6 nhân với số chẵn thì kết quả tận cùng bằng chính số đó, còn hàng chục bằng một nửa số đó.",
+    "examples": [
+      { "left": "6 × 2 = 12", "right": "tận cùng 2" },
+      { "left": "6 × 4 = 24", "right": "tận cùng 4" },
+      { "left": "6 × 6 = 36", "right": "tận cùng 6" },
+      { "left": "6 × 8 = 48", "right": "tận cùng 8" }
+    ],
+    "extra": "Ví dụ 6 × 8: tận cùng là 8, hàng chục là một nửa của 8 tức là 4, vậy là 48."
+  },
+  {
+    "id": 10,
+    "title": "Thật ra chỉ cần\nnhớ 36 phép",
+    "body": "Bảng 2 đến bảng 9 có 64 phép (bỏ qua nhân 1 và nhân 10 vì quá dễ). Đổi chỗ được nên chỉ còn 36 phép khác nhau.",
+    "examples": [
+      { "left": "Từ 2 đến 9: 8 × 8", "right": "64 phép" },
+      { "left": "Bỏ phép đổi chỗ", "right": "36 phép" },
+      { "left": "Đã biết bảng 2 và 5", "right": "còn 21 phép" }
+    ],
+    "extra": "Nghe \"36 phép\" nhẹ nhàng hơn nhiều so với \"9 bảng, 90 phép\". Hãy nói cho con nghe để con tự tin hơn."
+  },
+  {
+    "id": 11,
+    "title": "Bảng 5 trên\nmặt đồng hồ",
+    "body": "Mỗi số trên mặt đồng hồ cách nhau 5 phút. Kim phút chỉ số nào thì nhân số đó với 5.",
+    "examples": [
+      { "left": "Kim chỉ số 3", "right": "5 × 3 = 15 phút" },
+      { "left": "Kim chỉ số 6", "right": "5 × 6 = 30 phút" },
+      { "left": "Kim chỉ số 8", "right": "5 × 8 = 40 phút" },
+      { "left": "Kim chỉ số 9", "right": "5 × 9 = 45 phút" }
+    ],
+    "extra": "Vừa ôn bảng 5, vừa tập xem giờ. Hôm nay thử hỏi con: kim phút chỉ số 7 là bao nhiêu phút?"
+  },
+  {
+    "id": 12,
+    "title": "Bảng 8 = gấp đôi\nba lần liền",
+    "body": "Nhân 8 cũng như gấp đôi, gấp đôi, rồi gấp đôi thêm lần nữa.",
+    "examples": [
+      { "left": "8 × 4 = 32", "right": "4 → 8 → 16 → 32" },
+      { "left": "8 × 6 = 48", "right": "6 → 12 → 24 → 48" },
+      { "left": "8 × 7 = 56", "right": "7 → 14 → 28 → 56" },
+      { "left": "8 × 9 = 72", "right": "9 → 18 → 36 → 72" }
+    ],
+    "extra": "Bảng 8 thường khó nhất, nhưng nếu con đã giỏi gấp đôi thì có thể tự tìm ra kết quả."
+  },
+  {
+    "id": 13,
+    "title": "Bảng 3: tổng chữ số\nlặp lại 3, 6, 9",
+    "body": "Cộng các chữ số của kết quả bảng 3, bạn sẽ thấy dãy 3, 6, 9 lặp đi lặp lại.",
+    "examples": [
+      { "left": "3 × 4 = 12", "right": "1 + 2 = 3" },
+      { "left": "3 × 5 = 15", "right": "1 + 5 = 6" },
+      { "left": "3 × 6 = 18", "right": "1 + 8 = 9" },
+      { "left": "3 × 7 = 21", "right": "2 + 1 = 3" },
+      { "left": "3 × 8 = 24", "right": "2 + 4 = 6" },
+      { "left": "3 × 9 = 27", "right": "2 + 7 = 9" }
+    ],
+    "extra": "Tổng chữ số không phải 3, 6 hoặc 9 thì chắc chắn kết quả bảng 3 bị sai."
+  },
+  {
+    "id": 14,
+    "title": "Vẽ chấm tròn để\nhiểu phép nhân",
+    "body": "3 × 4 là 3 hàng, mỗi hàng 4 chấm. Đếm hết là ra 12. Xoay hình lại thành 4 hàng 3 chấm, vẫn là 12.",
+    "examples": [
+      { "left": "● ● ● ●", "right": null },
+      { "left": "● ● ● ●", "right": null },
+      { "left": "● ● ● ●", "right": "3 × 4 = 12" }
+    ],
+    "extra": "Khi con chưa thuộc, vẽ chấm giúp con hiểu phép nhân là gì thay vì chỉ học vẹt. App Cửu Chương Vui có sẵn hình chấm tròn cho mọi phép tính."
+  },
+  {
+    "id": 15,
+    "title": "Những phép nhân\n\"sinh đôi\"",
+    "body": "Các phép nhân một số với chính nó là những mốc dễ nhớ. Từ mốc đó suy ra phép bên cạnh.",
+    "examples": [
+      { "left": "6 × 6 = 36", "right": "6 × 7 = 36 + 6 = 42" },
+      { "left": "7 × 7 = 49", "right": "7 × 8 = 49 + 7 = 56" },
+      { "left": "8 × 8 = 64", "right": "8 × 9 = 64 + 8 = 72" },
+      { "left": "9 × 9 = 81", "right": "9 × 8 = 81 − 9 = 72" }
+    ],
+    "extra": "Nhớ chắc 4 × 4 = 16, 6 × 6 = 36, 7 × 7 = 49, 8 × 8 = 64 là có điểm tựa cho cả những phép khó."
+  },
+  {
+    "id": 16,
+    "title": "Bảng 3 = gấp đôi\nrồi thêm một lần",
+    "body": "Nhân 3 là lấy gấp đôi, sau đó cộng thêm chính số đó.",
+    "examples": [
+      { "left": "3 × 4 = 12", "right": "8 + 4 = 12" },
+      { "left": "3 × 6 = 18", "right": "12 + 6 = 18" },
+      { "left": "3 × 7 = 21", "right": "14 + 7 = 21" },
+      { "left": "3 × 8 = 24", "right": "16 + 8 = 24" }
+    ],
+    "extra": "Ví dụ 3 × 7: gấp đôi 7 được 14, thêm 7 nữa được 21."
+  },
+  {
+    "id": 17,
+    "title": "Nên học bảng nào\ntrước?",
+    "body": "Đi từ dễ đến khó giúp con tự tin và có \"điểm tựa\" cho các bảng sau.",
+    "examples": [
+      { "left": "1. Bảng 2, 5", "right": "dễ nhất" },
+      { "left": "2. Bảng 3, 4", "right": "dựa vào bảng 2" },
+      { "left": "3. Bảng 9", "right": "có nhiều mẹo" },
+      { "left": "4. Bảng 6, 7, 8", "right": "đổi chỗ để rút gọn" }
+    ],
+    "extra": "Mỗi ngày chỉ cần 5–10 phút. Ôn đều đặn hiệu quả hơn ngồi lâu một buổi."
+  },
+  {
+    "id": 18,
+    "title": "Bảng 5 = một nửa\ncủa nhân 10",
+    "body": "Muốn tính 5 × 8, lấy 8 × 10 = 80 rồi chia đôi.",
+    "examples": [
+      { "left": "5 × 4 = 20", "right": "40 : 2 = 20" },
+      { "left": "5 × 6 = 30", "right": "60 : 2 = 30" },
+      { "left": "5 × 8 = 40", "right": "80 : 2 = 40" },
+      { "left": "5 × 9 = 45", "right": "90 : 2 = 45" }
+    ],
+    "extra": "Mẹo này hợp với các con đã quen phép chia đôi."
+  },
+  {
+    "id": 19,
+    "title": "Bảng 9 có những\ncặp số đảo ngược",
+    "body": "Kết quả đầu bảng và cuối bảng 9 là cùng hai chữ số, chỉ đổi chỗ cho nhau.",
+    "examples": [
+      { "left": "9 × 2 = 18", "right": "9 × 9 = 81" },
+      { "left": "9 × 3 = 27", "right": "9 × 8 = 72" },
+      { "left": "9 × 4 = 36", "right": "9 × 7 = 63" },
+      { "left": "9 × 5 = 45", "right": "9 × 6 = 54" }
+    ],
+    "extra": "Thuộc nửa đầu bảng 9 là đoán được nửa sau."
+  },
+  {
+    "id": 20,
+    "title": "Bảng 6 = bảng 5\nthêm một lần",
+    "body": "Nhân 6 là lấy kết quả bảng 5, rồi cộng thêm chính số đó.",
+    "examples": [
+      { "left": "6 × 6 = 36", "right": "30 + 6 = 36" },
+      { "left": "6 × 7 = 42", "right": "35 + 7 = 42" },
+      { "left": "6 × 8 = 48", "right": "40 + 8 = 48" },
+      { "left": "6 × 9 = 54", "right": "45 + 9 = 54" }
+    ],
+    "extra": "Bảng 5 rất dễ nhớ, nên bảng 6 cũng trở nên dễ theo."
+  },
+  {
+    "id": 21,
+    "title": "Bảng 7 chỉ còn\n3 phép mới",
+    "body": "7 × 1 đến 7 × 6 đã có trong bảng 1 đến bảng 6 (đổi chỗ), 7 × 10 thì quá dễ. Chỉ còn 3 phép cần nhớ.",
+    "examples": [
+      { "left": "7 × 7 = 49", "right": "sinh đôi" },
+      { "left": "7 × 8 = 56", "right": "5, 6, 7, 8" },
+      { "left": "7 × 9 = 63", "right": "70 − 7 = 63" }
+    ],
+    "extra": "Bảng 7 nghe có vẻ khó, nhưng khi con đã học các bảng trước thì chỉ còn đúng 3 phép này."
+  },
+  {
+    "id": 22,
+    "title": "Tách bảng 7 thành\nbảng 5 và bảng 2",
+    "body": "7 = 5 + 2, nên 7 nhân một số = bảng 5 cộng bảng 2 của số đó.",
+    "examples": [
+      { "left": "7 × 6 = 42", "right": "30 + 12 = 42" },
+      { "left": "7 × 7 = 49", "right": "35 + 14 = 49" },
+      { "left": "7 × 8 = 56", "right": "40 + 16 = 56" },
+      { "left": "7 × 9 = 63", "right": "45 + 18 = 63" }
+    ],
+    "extra": "Ví dụ 7 × 8: 5 × 8 = 40, 2 × 8 = 16, cộng lại 56."
+  },
+  {
+    "id": 23,
+    "title": "Mẹo bắt lỗi:\nchẵn hay lẻ?",
+    "body": "Có một số chẵn trong phép nhân thì kết quả chắc chắn chẵn. Chỉ khi cả hai số đều lẻ, kết quả mới lẻ.",
+    "examples": [
+      { "left": "3 × 5 = 15", "right": "lẻ × lẻ → lẻ" },
+      { "left": "4 × 7 = 28", "right": "chẵn × lẻ → chẵn" },
+      { "left": "6 × 9 = 54", "right": "chẵn × lẻ → chẵn" },
+      { "left": "7 × 9 = 63", "right": "lẻ × lẻ → lẻ" }
+    ],
+    "extra": "Con ghi 6 × 7 = 43? Có số 6 chẵn nên kết quả phải chẵn, 43 lẻ là sai rồi. Đáp án đúng là 42."
+  },
+  {
+    "id": 24,
+    "title": "Bảng 9: hàng chục tăng,\nhàng đơn vị giảm",
+    "body": "Đọc kết quả bảng 9 từ trên xuống: hàng chục tăng 1, 2, 3…, hàng đơn vị giảm 8, 7, 6…",
+    "examples": [
+      { "left": "9 × 2 = 18", "right": "1 | 8" },
+      { "left": "9 × 3 = 27", "right": "2 | 7" },
+      { "left": "9 × 4 = 36", "right": "3 | 6" },
+      { "left": "9 × 5 = 45", "right": "4 | 5" },
+      { "left": "9 × 6 = 54", "right": "5 | 4" },
+      { "left": "9 × 7 = 63", "right": "6 | 3" },
+      { "left": "9 × 8 = 72", "right": "7 | 2" },
+      { "left": "9 × 9 = 81", "right": "8 | 1" }
+    ],
+    "extra": "Cho con tự viết bảng 9: cột hàng chục viết 1 đến 8 từ trên xuống, cột đơn vị viết 8 về 1. Xong cả bảng trong 10 giây!"
+  },
+  {
+    "id": 25,
+    "title": "Bảng 2: hàng đơn vị\nlặp lại 2, 4, 6, 8, 0",
+    "body": "Kết quả bảng 2 luôn là số chẵn, hàng đơn vị đi theo vòng 2, 4, 6, 8, 0.",
+    "examples": [
+      { "left": "2 × 1 = 2", "right": "2 × 6 = 12" },
+      { "left": "2 × 2 = 4", "right": "2 × 7 = 14" },
+      { "left": "2 × 3 = 6", "right": "2 × 8 = 16" },
+      { "left": "2 × 4 = 8", "right": "2 × 9 = 18" },
+      { "left": "2 × 5 = 10", "right": "2 × 10 = 20" }
+    ],
+    "extra": "Nhìn hai cột: hàng đơn vị bên phải giống hệt bên trái, chỉ thêm 1 ở hàng chục."
+  },
+  {
+    "id": 26,
+    "title": "Bảng 4: hàng đơn vị\nlặp lại 4, 8, 2, 6, 0",
+    "body": "Hàng đơn vị của bảng 4 đi theo vòng 4, 8, 2, 6, 0 rồi lặp lại.",
+    "examples": [
+      { "left": "4 × 1 = 4", "right": "4 × 6 = 24" },
+      { "left": "4 × 2 = 8", "right": "4 × 7 = 28" },
+      { "left": "4 × 3 = 12", "right": "4 × 8 = 32" },
+      { "left": "4 × 4 = 16", "right": "4 × 9 = 36" },
+      { "left": "4 × 5 = 20", "right": "4 × 10 = 40" }
+    ],
+    "extra": "Thuộc nửa đầu (4, 8, 12, 16, 20) là đoán được hàng đơn vị của nửa sau."
+  },
+  {
+    "id": 27,
+    "title": "Bảng 8: hàng đơn vị\nlặp lại 8, 6, 4, 2, 0",
+    "body": "Hàng đơn vị của bảng 8 đếm lùi 8, 6, 4, 2, 0 rồi lặp lại.",
+    "examples": [
+      { "left": "8 × 1 = 8", "right": "8 × 6 = 48" },
+      { "left": "8 × 2 = 16", "right": "8 × 7 = 56" },
+      { "left": "8 × 3 = 24", "right": "8 × 8 = 64" },
+      { "left": "8 × 4 = 32", "right": "8 × 9 = 72" },
+      { "left": "8 × 5 = 40", "right": "8 × 10 = 80" }
+    ],
+    "extra": "Kết quả bảng 8 mà hàng đơn vị là số lẻ thì chắc chắn sai."
+  },
+  {
+    "id": 28,
+    "title": "Bảng 6: hàng đơn vị\nlặp lại 6, 2, 8, 4, 0",
+    "body": "Hàng đơn vị của bảng 6 đi theo vòng 6, 2, 8, 4, 0 rồi lặp lại.",
+    "examples": [
+      { "left": "6 × 1 = 6", "right": "6 × 6 = 36" },
+      { "left": "6 × 2 = 12", "right": "6 × 7 = 42" },
+      { "left": "6 × 3 = 18", "right": "6 × 8 = 48" },
+      { "left": "6 × 4 = 24", "right": "6 × 9 = 54" },
+      { "left": "6 × 5 = 30", "right": "6 × 10 = 60" }
+    ],
+    "extra": "Hai cột có hàng đơn vị giống nhau, cột phải lớn hơn cột trái đúng 30."
+  },
+  {
+    "id": 29,
+    "title": "Nhân với 10:\nchỉ cần thêm số 0",
+    "body": "Số nào nhân với 10 cũng chỉ cần viết thêm một chữ số 0 vào sau.",
+    "examples": [
+      { "left": "3 × 10 = 30", "right": "3 → 30" },
+      { "left": "6 × 10 = 60", "right": "6 → 60" },
+      { "left": "7 × 10 = 70", "right": "7 → 70" },
+      { "left": "9 × 10 = 90", "right": "9 → 90" }
+    ],
+    "extra": "Nhân 10 là \"điểm tựa\" cho nhiều mẹo khác, như bảng 9 (nhân 10 bớt một lần) và bảng 5 (nhân 10 chia đôi)."
+  },
+  {
+    "id": 30,
+    "title": "Nhân với 1:\nvẫn là chính số đó",
+    "body": "Số nào nhân với 1 cũng bằng chính số đó, và 1 nhân với số nào cũng vậy.",
+    "examples": [
+      { "left": "1 × 7 = 7", "right": "7 × 1 = 7" },
+      { "left": "1 × 8 = 8", "right": "8 × 1 = 8" },
+      { "left": "1 × 9 = 9", "right": "9 × 1 = 9" }
+    ],
+    "extra": "Đã đi hết 30 mẹo! Hãy thử lại tất cả bằng app Cửu Chương Vui để xem con đã thuộc bao nhiêu phép trong 90 phép nhé."
+  }
+]

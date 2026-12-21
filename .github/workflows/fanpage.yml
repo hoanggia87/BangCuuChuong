@@ -1,0 +1,44 @@
+name: Đăng mẹo lên fanpage
+
+on:
+  schedule:
+    - cron: '0 13 * * *'   # 13:00 UTC = 20:00 giờ Việt Nam (GitHub có thể chạy trễ vài phút)
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Chỉ xem trước nội dung, không đăng'
+        type: boolean
+        default: true
+      force:
+        description: 'Đăng kể cả khi hôm nay đã đăng một mẹo'
+        type: boolean
+        default: false
+      tip_id:
+        description: 'Đăng đúng mẹo số (để trống = mẹo tiếp theo)'
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fanpage
+  cancel-in-progress: false
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Kiểm tra lại các phép tính trong mẹo
+        run: python3 social/check_tips.py
+      - name: Đăng mẹo tiếp theo
+        env:
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+          DRY_RUN: ${{ inputs.dry_run || 'false' }}
+          FORCE: ${{ inputs.force || 'false' }}
+          TIP_ID: ${{ inputs.tip_id }}
+        run: node tools/fb/post_tip.mjs
