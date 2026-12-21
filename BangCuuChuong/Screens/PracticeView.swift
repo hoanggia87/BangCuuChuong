@@ -526,31 +526,14 @@ private struct VoicePad: View {
         let listening = voice.state == .listening
         VStack(spacing: 12) {
             Button(action: onTap) {
-                ZStack {
-                    Circle()
-                        .fill(Theme.green.opacity(0.18))
-                        .frame(width: size * 1.4, height: size * 1.4)
-                        .scaleEffect(listening ? 1.1 : 0.85)
-                        .opacity(listening ? 1 : 0)
-                        .animation(listening ? .easeInOut(duration: 0.7).repeatForever(autoreverses: true) : .default,
-                                   value: listening)
-                    Circle()
-                        .fill(listening ? Theme.orange : Theme.green)
-                        .frame(width: size, height: size)
-                        .overlay(Circle().stroke(Theme.ink, lineWidth: Theme.outline))
-                    Image(systemName: "mic.fill")
-                        .font(.system(size: size * 0.4, weight: .bold))
-                        .foregroundStyle(.white)
-                }
-                .frame(width: size * 1.4, height: size * 1.4)
+                MicIndicator(listening: listening, size: size, level: { voice.micLevel() })
             }
             .buttonStyle(PressScaleStyle())
             .disabled(!active)
             .accessibilityLabel(listening ? "Đang nghe, bấm để dừng" : "Bấm để nói đáp án")
 
-            Text(statusText)
-                .font(.kid(19, .heavy))
-                .foregroundStyle(Theme.ink)
+            LevelBars(listening: listening, level: { voice.micLevel() })
+            RecordingLabel(text: statusText, listening: listening)
             Text(voice.heard.isEmpty ? " " : "Nghe được: “\(voice.heard)”")
                 .font(.kid(16, .semibold))
                 .foregroundStyle(Theme.inkSoft)

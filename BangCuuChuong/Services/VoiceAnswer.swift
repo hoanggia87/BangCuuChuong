@@ -124,6 +124,7 @@ final class VoiceAnswer {
     private(set) var heard = ""
 
     @ObservationIgnored private let recognizer = SFSpeechRecognizer(locale: Locale(identifier: "vi-VN"))
+    @ObservationIgnored private let box = RequestBox()
     @ObservationIgnored private var engine: AVAudioEngine?
     @ObservationIgnored private var request: SFSpeechAudioBufferRecognitionRequest?
     @ObservationIgnored private var task: SFSpeechRecognitionTask?
@@ -140,6 +141,9 @@ final class VoiceAnswer {
     static var isSupported: Bool { SFSpeechRecognizer(locale: Locale(identifier: "vi-VN")) != nil }
 
     var isUnusable: Bool { state == .denied || state == .unavailable }
+
+    /// Âm lượng micro hiện tại 0…1 (để vẽ hiệu ứng ghi âm).
+    func micLevel() -> Float { box.level }
 
     func listen(onNumber: @escaping (Int) -> Void) async {
         stop()
@@ -168,7 +172,8 @@ final class VoiceAnswer {
         request.contextualStrings = (1...100).map(String.init)
         if recognizer.supportsOnDeviceRecognition { request.requiresOnDeviceRecognition = true }
 
-        input.installTap(onBus: 0, bufferSize: 1024, format: format, block: Self.tapBlock(request))
+        box.set(request)
+        input.installTap(onBus: 0, bufferSize: 1024, format: format, block: Self.tapBlock(box))
         engine.prepare()
         do {
             try engine.start()
@@ -206,6 +211,7 @@ final class VoiceAnswer {
             engine.stop()
             engine.inputNode.removeTap(onBus: 0)
         }
+        box.set(nil)
         request?.endAudio()
         task?.cancel()
         engine = nil
@@ -258,8 +264,8 @@ final class VoiceAnswer {
         callback?(number)
     }
 
-    nonisolated private static func tapBlock(_ request: SFSpeechAudioBufferRecognitionRequest) -> AVAudioNodeTapBlock {
-        { buffer, _ in request.append(buffer) }
+    nonisolated private static func tapBlock(_ box: RequestBox) -> AVAudioNodeTapBlock {
+        { buffer, _ in box.append(buffer) }
     }
 
     nonisolated private static func resultHandler(owner: VoiceAnswer, token: Int) -> (SFSpeechRecognitionResult?, Error?) -> Void {

@@ -29,6 +29,17 @@ final class VoiceStream {
 
     var isUnusable: Bool { state == .denied || state == .unavailable }
 
+    /// Âm lượng micro hiện tại 0…1 (đọc mỗi khung hình để vẽ hiệu ứng ghi âm).
+    func micLevel() -> Float {
+        #if DEBUG
+        if demoLevel { return Float(0.55 + 0.35 * sin(Date().timeIntervalSinceReferenceDate * 6)) }
+        #endif
+        return box.level
+    }
+    #if DEBUG
+    @ObservationIgnored private var demoLevel = false
+    #endif
+
     func start(onAnswer: @escaping (Int) -> Void) async {
         self.onAnswer = onAnswer
         active = true
@@ -143,6 +154,7 @@ final class VoiceStream {
     func showDemo(heard text: String) {
         state = .listening
         heard = text
+        demoLevel = true
     }
     #endif
 
@@ -160,16 +172,38 @@ final class VoiceStream {
     }
 }
 
-/// Lượt nhận dạng hiện tại, dùng chung giữa luồng âm thanh (micro) và luồng giao diện.
-private final class RequestBox: @unchecked Sendable {
+/// Lượt nhận dạng hiện tại và âm lượng micro, dùng chung giữa luồng âm thanh và luồng giao diện.
+final class RequestBox: @unchecked Sendable {
     private let lock = NSLock()
     private var request: SFSpeechAudioBufferRecognitionRequest?
+    private var _level: Float = 0
+
+    /// Âm lượng 0…1 (giữ đỉnh rồi giảm dần cho mượt).
+    var level: Float { lock.withLock { _level } }
 
     func set(_ request: SFSpeechAudioBufferRecognitionRequest?) {
-        lock.withLock { self.request = request }
+        lock.withLock {
+            self.request = request
+            if request == nil { _level = 0 }
+        }
     }
 
     func append(_ buffer: AVAudioPCMBuffer) {
-        lock.withLock { request?.append(buffer) }
+        let measured = Self.level(of: buffer)
+        lock.withLock {
+            request?.append(buffer)
+            _level = max(measured, _level * 0.82)
+        }
+    }
+
+    /// Âm lượng của một đoạn âm thanh, quy về 0…1 (khoảng −50 dB đến −10 dB).
+    static func level(of buffer: AVAudioPCMBuffer) -> Float {
+        guard let samples = buffer.floatChannelData?[0], buffer.frameLength > 0 else { return 0 }
+        let count = Int(buffer.frameLength)
+        var sum: Float = 0
+        for i in 0..<count { sum += samples[i] * samples[i] }
+        let rms = (sum / Float(count)).squareRoot()
+        let db = 20 * log10(max(rms, 0.000_01))
+        return min(max((db + 50) / 40, 0), 1)
     }
 }

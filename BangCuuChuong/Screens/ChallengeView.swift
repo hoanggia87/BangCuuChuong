@@ -333,22 +333,16 @@ struct ChallengeView: View {
 
     private var voicePanel: some View {
         let listening = voice.state == .listening
-        return VStack(spacing: 10) {
-            ZStack {
-                Circle().fill(Theme.green.opacity(0.18)).frame(width: 150, height: 150)
-                    .scaleEffect(listening ? 1.08 : 0.85)
-                    .animation(listening ? .easeInOut(duration: 0.7).repeatForever(autoreverses: true) : .default, value: listening)
-                Circle().fill(listening ? Theme.orange : Theme.green).frame(width: 104, height: 104)
-                    .overlay(Circle().stroke(Theme.ink, lineWidth: Theme.outline))
-                Image(systemName: "mic.fill").font(.system(size: 42, weight: .bold)).foregroundStyle(.white)
-            }
-            Text(listening ? "Nói đáp án…" : voice.isUnusable ? "Không dùng được micro" : "Đang bật micro…")
-                .font(.kid(19, .heavy)).foregroundStyle(Theme.ink)
+        return VStack(spacing: 6) {
+            MicIndicator(listening: listening, size: 96, level: { voice.micLevel() })
+            LevelBars(listening: listening, level: { voice.micLevel() })
+            RecordingLabel(text: listening ? "Đang nghe, nói đáp án…" : voice.isUnusable ? "Không dùng được micro" : "Đang bật micro…",
+                           listening: listening)
             Text(voice.heard.isEmpty ? " " : "Nghe được: “\(voice.heard)”")
                 .font(.kid(15, .semibold)).foregroundStyle(Theme.inkSoft)
                 .lineLimit(1).truncationMode(.head)
         }
-        .padding(.bottom, 10)
+        .padding(.bottom, 6)
     }
 
     // MARK: - Kết quả
