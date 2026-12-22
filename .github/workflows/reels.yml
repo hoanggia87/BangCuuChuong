@@ -1,0 +1,35 @@
+name: Hẹn giờ Reels lên fanpage   # tải video social/reels/*.mp4, Facebook tự đăng theo social/reels.json
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Chỉ xem trước nội dung, không tải lên'
+        type: boolean
+        default: true
+      only:
+        description: 'Chỉ các video này, ví dụ v01,v03 (để trống = tất cả)'
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fanpage-reels
+  cancel-in-progress: false
+
+jobs:
+  schedule:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Tải Reels lên và hẹn giờ
+        env:
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          ONLY: ${{ inputs.only }}
+        run: node tools/fb/schedule_reels.mjs

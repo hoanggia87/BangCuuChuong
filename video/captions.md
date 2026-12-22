@@ -43,7 +43,7 @@ Hashtag chung: `#CửuChươngVui #BảngCửuChương #HọcToán #ToánLớp2 
 - **Mô tả**: Bảng màu 90 phép tính đổi dần từ chưa học tới thuộc rồi. Ba mẹ nhìn là biết cần ôn phép nào.
 
 ## v09 — Che kết quả để tự kiểm tra
-- **Tiêu đề**: Che vở đọc thuộc lòng, phiên bản 2026 #Shorts
+- **Tiêu đề**: Che vở đọc thuộc lòng, phiên bản điện thoại #Shorts
 - **Mô tả**: Che kết quả, đọc thầm rồi chạm để kiểm tra, app đọc to từng phép. Ôn bảng cửu chương nhanh trước giờ đi ngủ.
 
 ## v10 — Câu hỏi ngược
