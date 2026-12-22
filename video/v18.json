@@ -1,0 +1,29 @@
+{
+ "clips": [
+  {
+   "rec": "r18",
+   "start": 3.0,
+   "end": 16.8
+  }
+ ],
+ "captions": [
+  {
+   "title": "Vì sao 7 × 6 = 42?",
+   "start": 0,
+   "end": 2.3
+  },
+  {
+   "title": "Chạm một dòng để xem",
+   "start": 2.35,
+   "end": 6.9,
+   "subtitle": "7 × 3 = 7 + 7 + 7"
+  },
+  {
+   "title": "7 được lấy 6 lần",
+   "start": 6.95,
+   "end": 13.8,
+   "subtitle": "Đếm chấm tròn là ra 42"
+  }
+ ],
+ "end_card": 4.0
+}

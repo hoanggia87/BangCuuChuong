@@ -1,0 +1,28 @@
+{
+ "clips": [
+  {
+   "rec": "r13",
+   "start": 4.6,
+   "end": 20.4
+  }
+ ],
+ "captions": [
+  {
+   "title": "5 giây mỗi câu!",
+   "start": 0,
+   "end": 3.6,
+   "subtitle": "Đồng hồ đếm ngược"
+  },
+  {
+   "title": "Luyện phản xạ thật nhanh",
+   "start": 3.65,
+   "end": 10.6
+  },
+  {
+   "title": "Chọn số giây hoặc tắt đồng hồ",
+   "start": 10.65,
+   "end": 15.8
+  }
+ ],
+ "end_card": 4.0
+}

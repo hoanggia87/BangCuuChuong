@@ -1,0 +1,34 @@
+{
+ "clips": [
+  {
+   "rec": "r20",
+   "start": 4.2,
+   "end": 12.6
+  },
+  {
+   "rec": "r20",
+   "start": 17.4,
+   "end": 23.8
+  }
+ ],
+ "captions": [
+  {
+   "title": "Thử thách bảng 5!",
+   "start": 0,
+   "end": 3.0,
+   "subtitle": "Nói đáp án, tính giờ"
+  },
+  {
+   "title": "Nói nhanh, app chấm ngay",
+   "start": 3.05,
+   "end": 8.4
+  },
+  {
+   "title": "13,35 giây!",
+   "start": 8.45,
+   "end": 14.8,
+   "subtitle": "Nhà bạn được mấy giây?"
+  }
+ ],
+ "end_card": 4.0
+}

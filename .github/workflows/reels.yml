@@ -1,12 +1,18 @@
-name: Hẹn giờ Reels lên fanpage   # tải video social/reels/*.mp4, Facebook tự đăng theo social/reels.json
+name: Reels lên fanpage   # video social/reels/*.mp4 theo lịch social/reels.json
 
 on:
+  schedule:
+    - cron: '30 4 * * *'   # 04:30 UTC = 11:30 giờ Việt Nam: đăng video "daily" có ngày đăng là hôm nay
   workflow_dispatch:
     inputs:
       dry_run:
         description: 'Chỉ xem trước nội dung, không tải lên'
         type: boolean
         default: true
+      today:
+        description: 'Chế độ hằng ngày: chỉ đăng video có ngày đăng là hôm nay'
+        type: boolean
+        default: false
       only:
         description: 'Chỉ các video này, ví dụ v01,v03 (để trống = tất cả)'
         required: false
@@ -26,10 +32,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Tải Reels lên và hẹn giờ
+      - name: Đăng hoặc hẹn giờ Reels
         env:
           FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
           FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
-          DRY_RUN: ${{ inputs.dry_run }}
+          DRY_RUN: ${{ inputs.dry_run || 'false' }}
           ONLY: ${{ inputs.only }}
+          TODAY: ${{ github.event_name == 'schedule' || inputs.today }}
         run: node tools/fb/schedule_reels.mjs

@@ -144,6 +144,12 @@ struct TableDetailView: View {
                     }
                 }
             }
+            if args.contains("-readAll") {
+                Task {
+                    try? await Task.sleep(for: .milliseconds(2000))
+                    readAll()
+                }
+            }
             if args.contains("-hideAnswers") {
                 hideAnswers = true
                 revealed = args.contains("-demoReveal") ? [] : [1, 2, 3]

@@ -113,6 +113,7 @@ struct PracticeSetupView: View {
         }
         if args.contains("-showAnswer") { s.tryUntilCorrect = false }
         if args.contains("-missing") { s.kind = .missing }
+        if args.contains("-mixed") { s.kind = .mixed }
         if args.contains("-readAloud") { s.readAloud = true }
         if let i = args.firstIndex(of: "-timer"), i + 1 < args.count, let sec = Int(args[i + 1]) { s.secondsPerQuestion = sec }
         // Đợi màn cài đặt trượt vào xong rồi mới mở màn luyện tập (mở sớm quá iOS sẽ bỏ qua).

@@ -1,0 +1,39 @@
+{
+ "clips": [
+  {
+   "rec": "r14",
+   "start": 9.6,
+   "end": 14.2
+  },
+  {
+   "rec": "r14",
+   "start": 18.3,
+   "end": 23.0
+  },
+  {
+   "rec": "r14b",
+   "start": 4.7,
+   "end": 8.8
+  }
+ ],
+ "captions": [
+  {
+   "title": "Sai thì làm lại ngay",
+   "start": 0,
+   "end": 4.6
+  },
+  {
+   "title": "Sai 2 lần: có gợi ý",
+   "start": 4.65,
+   "end": 9.3,
+   "subtitle": "Đếm chấm là ra đáp án"
+  },
+  {
+   "title": "Hết lượt: biết câu cần ôn",
+   "start": 9.35,
+   "end": 13.4,
+   "subtitle": "Bấm để luyện lại câu sai"
+  }
+ ],
+ "end_card": 4.0
+}

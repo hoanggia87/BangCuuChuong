@@ -1,0 +1,34 @@
+{
+ "clips": [
+  {
+   "rec": "r11",
+   "start": 4.85,
+   "end": 19.4
+  }
+ ],
+ "captions": [
+  {
+   "title": "App đọc to câu hỏi",
+   "start": 0,
+   "end": 4.8,
+   "subtitle": "Con nghe rồi chọn đáp án"
+  },
+  {
+   "title": "Hợp với con mới học đọc",
+   "start": 4.85,
+   "end": 9.3
+  },
+  {
+   "title": "Vừa nghe vừa nhìn, nhớ lâu hơn",
+   "start": 9.35,
+   "end": 14.55
+  }
+ ],
+ "end_card": 4.0,
+ "voice": [
+  {
+   "text": "7 nhân 6 bằng mấy?",
+   "at": 0.15
+  }
+ ]
+}

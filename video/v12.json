@@ -1,0 +1,33 @@
+{
+ "clips": [
+  {
+   "rec": "r12",
+   "start": 8.3,
+   "end": 22.6
+  }
+ ],
+ "captions": [
+  {
+   "title": "Luyện tập bằng giọng nói",
+   "start": 0,
+   "end": 2.4,
+   "subtitle": "Nhìn phép tính, nói kết quả"
+  },
+  {
+   "title": "App tự nghe và chấm",
+   "start": 2.45,
+   "end": 7.0
+  },
+  {
+   "title": "Nói sai thì nói lại",
+   "start": 7.05,
+   "end": 10.2
+  },
+  {
+   "title": "Rảnh tay, luyện mọi lúc",
+   "start": 10.25,
+   "end": 14.3
+  }
+ ],
+ "end_card": 4.0
+}

@@ -265,6 +265,10 @@ final class VoiceAnswer {
 
     /// Gọi khi phụ huynh chọn chế độ "Nói" để hộp xin quyền hiện ra ngay ở màn cài đặt.
     nonisolated static func requestPermissions() async -> Bool {
+        #if DEBUG
+        // Quay video demo (tự chơi): không hiện hộp xin quyền của iOS.
+        if ProcessInfo.processInfo.arguments.contains("-autoplay") { return true }
+        #endif
         let speechOK: Bool
         if SFSpeechRecognizer.authorizationStatus() == .authorized {
             speechOK = true

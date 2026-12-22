@@ -284,11 +284,24 @@ struct PracticeView: View {
                     guard session.phase == .asking, let q = session.question else { return }
                     try? await Task.sleep(for: .milliseconds(pace))
                     let wrong = q.choices.first { $0 != q.answer && !session.eliminated.contains($0) } ?? q.answer + 1
-                    let value = step == "w" ? wrong : q.answer
-                    withAnimation(.easeOut(duration: 0.15)) { demoPick = value }
-                    try? await Task.sleep(for: .milliseconds(220))
-                    session.submit(value)
-                    withAnimation(.easeOut(duration: 0.3)) { demoPick = nil }
+                    if usesVoice {
+                        // Kiểu Nói: hiện dần từng chữ như đang nghe
+                        let value = step == "w" ? (q.answer >= 20 ? q.answer - 10 : q.answer + 1) : q.answer
+                        let words = ChallengeView.words(value)
+                        DemoLog.mark("kid:\(words.joined(separator: " "))")
+                        for k in 1...words.count {
+                            voice.showDemo(heard: words.prefix(k).joined(separator: " "))
+                            try? await Task.sleep(for: .milliseconds(230))
+                        }
+                        session.submit(value)
+                        voice.showDemo(heard: "")
+                    } else {
+                        let value = step == "w" ? wrong : q.answer
+                        withAnimation(.easeOut(duration: 0.15)) { demoPick = value }
+                        try? await Task.sleep(for: .milliseconds(220))
+                        session.submit(value)
+                        withAnimation(.easeOut(duration: 0.3)) { demoPick = nil }
+                    }
                     try? await Task.sleep(for: .milliseconds(step == "w" ? 700 : 300))
                 }
                 // chờ sang câu kế
@@ -324,8 +337,9 @@ struct PracticeView: View {
     private func listenSoon(after delay: Duration) {
         guard usesVoice, session.phase == .asking, !voice.isUnusable else { return }
         #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains("-demoVoice") {
-            voice.showDemo(heard: "hai mươi tư")
+        let demoArgs = ProcessInfo.processInfo.arguments
+        if demoArgs.contains("-demoVoice") || demoArgs.contains("-autoplay") {
+            voice.showDemo(heard: demoArgs.contains("-autoplay") ? "" : "hai mươi tư")
             return
         }
         #endif

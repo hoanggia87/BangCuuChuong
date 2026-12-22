@@ -1,0 +1,28 @@
+{
+ "clips": [
+  {
+   "rec": "r19",
+   "start": 4.4,
+   "end": 19.8
+  }
+ ],
+ "captions": [
+  {
+   "title": "Câu nào cũng phải đọc kỹ!",
+   "start": 0,
+   "end": 2.9
+  },
+  {
+   "title": "Lúc tìm kết quả, lúc tìm số thiếu",
+   "start": 2.95,
+   "end": 7.6
+  },
+  {
+   "title": "Dạng “Trộn cả hai”",
+   "start": 7.65,
+   "end": 15.4,
+   "subtitle": "Bật trong cài đặt luyện tập"
+  }
+ ],
+ "end_card": 4.0
+}

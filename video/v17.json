@@ -1,0 +1,28 @@
+{
+ "clips": [
+  {
+   "rec": "r17",
+   "start": 3.3,
+   "end": 18.8
+  }
+ ],
+ "captions": [
+  {
+   "title": "Bấm một nút: app đọc cả bảng",
+   "start": 0,
+   "end": 3.4
+  },
+  {
+   "title": "Dòng đang đọc sáng lên",
+   "start": 3.45,
+   "end": 9.5
+  },
+  {
+   "title": "Con nghe và đọc theo",
+   "start": 9.55,
+   "end": 15.5,
+   "subtitle": "Thuộc nhanh như hát"
+  }
+ ],
+ "end_card": 4.0
+}
