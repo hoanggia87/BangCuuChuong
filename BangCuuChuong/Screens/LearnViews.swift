@@ -60,6 +60,7 @@ struct TableDetailView: View {
     @State private var reading: Int?
     @State private var isReading = false
     @State private var readTask: Task<Void, Never>?
+    @State private var demoTouch: Int?
 
     var body: some View {
         ZStack {
@@ -74,7 +75,8 @@ struct TableDetailView: View {
                                     multiplier: m,
                                     hidden: hideAnswers && !revealed.contains(m),
                                     expanded: expanded == m,
-                                    highlighted: reading == m)
+                                    highlighted: reading == m,
+                                    touched: demoTouch == m)
                                 .id(m)
                                 .contentShape(Rectangle())
                                 .onTapGesture { tap(m) }
@@ -95,6 +97,14 @@ struct TableDetailView: View {
                 .onChange(of: reading) { _, row in
                     if let row { withAnimation { proxy.scrollTo(row, anchor: .center) } }
                 }
+                #if DEBUG
+                .onChange(of: expanded) { _, row in
+                    // Chỉ khi quay video demo: cuộn để thấy trọn phần giải thích
+                    if let row, ProcessInfo.processInfo.arguments.contains("-demoTaps") {
+                        withAnimation(.easeInOut(duration: 0.5)) { proxy.scrollTo(row, anchor: .top) }
+                    }
+                }
+                #endif
             }
         }
         .kidNavTitle("Bảng nhân \(table)")
@@ -102,6 +112,21 @@ struct TableDetailView: View {
         #if DEBUG
         .onAppear {
             let args = ProcessInfo.processInfo.arguments
+            if let i = args.firstIndex(of: "-demoTaps"), i + 1 < args.count {
+                // Quay video demo: tự chạm lần lượt các dòng, mỗi dòng giữ ~4 giây
+                let rows = args[i + 1].split(separator: ",").compactMap { Int($0) }
+                Task {
+                    try? await Task.sleep(for: .milliseconds(2200))
+                    for m in rows {
+                        withAnimation(.easeOut(duration: 0.15)) { demoTouch = m }
+                        try? await Task.sleep(for: .milliseconds(250))
+                        tap(m)
+                        try? await Task.sleep(for: .milliseconds(350))
+                        withAnimation(.easeOut(duration: 0.3)) { demoTouch = nil }
+                        try? await Task.sleep(for: .milliseconds(3900))
+                    }
+                }
+            }
             if args.contains("-hideAnswers") {
                 hideAnswers = true
                 revealed = [1, 2, 3]
@@ -205,6 +230,7 @@ private struct FactRow: View {
     let hidden: Bool
     let expanded: Bool
     let highlighted: Bool
+    var touched = false
 
     var body: some View {
         let active = highlighted || expanded
@@ -244,6 +270,16 @@ private struct FactRow: View {
                 .stroke(active ? Theme.green : Theme.ink, lineWidth: active ? 3.5 : 2)
         )
         .scaleEffect(highlighted ? 1.03 : 1)
+        .overlay(alignment: .topTrailing) {
+            if touched {
+                // Vòng tròn chỉ chỗ chạm (chỉ dùng khi quay video demo)
+                Circle().fill(.white.opacity(0.55))
+                    .overlay(Circle().stroke(Theme.ink.opacity(0.6), lineWidth: 3))
+                    .frame(width: 64, height: 64)
+                    .offset(x: -70, y: 2)
+                    .transition(.scale(scale: 1.6).combined(with: .opacity))
+            }
+        }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(hidden ? "\(table) nhân \(multiplier) bằng mấy" : Fact(table: table, multiplier: multiplier).spoken)
         .accessibilityAddTraits(.isButton)

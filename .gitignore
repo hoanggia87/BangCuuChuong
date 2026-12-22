@@ -7,3 +7,5 @@ build/
 BangCuuChuong/Info.plist
 screenshots/raw/
 .dd-device/
+video/build/
+video/out/
