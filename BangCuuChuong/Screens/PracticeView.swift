@@ -304,7 +304,7 @@ struct PracticeView: View {
             try? await Task.sleep(for: .milliseconds(250))
             guard !Task.isCancelled, session.phase == .asking,
                   session.question?.id == questionID, session.wrongTick == tick else { return }
-            await voice.listen { number in session.submit(number) }
+            await voice.listen(expecting: session.question?.answer) { number in session.submit(number) }
         }
     }
 

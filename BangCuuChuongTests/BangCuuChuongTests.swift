@@ -448,3 +448,64 @@ struct VoiceAnswerParsingTests {
         #expect(VietnameseNumber.lastIsSettled(in: text) == settled)
     }
 }
+
+// MARK: - Nhận đáp án hai chữ số bằng giọng nói (lỗi "mười tám" bị nhận thành 10)
+
+struct TwoDigitVoiceTests {
+    /// Cách đọc số trong bảng cửu chương (có cả biến thể "tư"/"bốn", "mốt"/"một", "lăm"/"năm").
+    static func readings(_ n: Int) -> [[String]] {
+        let units = ["", "một", "hai", "ba", "bốn", "năm", "sáu", "bảy", "tám", "chín"]
+        if n < 10 { return [[units[n]]] }
+        if n == 10 { return [["mười"]] }
+        let tens = n / 10, unit = n % 10
+        let head: [String] = tens == 1 ? ["mười"] : [units[tens], "mươi"]
+        if unit == 0 { return [head] }
+        var tails = [units[unit]]
+        if unit == 5 { tails = ["lăm"] }
+        if unit == 1 && tens >= 2 { tails = ["mốt", "một"] }
+        if unit == 4 && tens >= 2 { tails = ["tư", "bốn"] }
+        return tails.map { head + [$0] }
+    }
+
+    @Test func everyProductInTheTablesIsHeardCorrectly() {
+        for t in 1...9 {
+            for m in 1...10 {
+                let p = t * m
+                for words in Self.readings(p) {
+                    // Từng bước chữ trả về giữa chừng: không được chấm (sai) vội
+                    for k in 1..<words.count {
+                        let partial = words.prefix(k).joined(separator: " ")
+                        guard let heard = VietnameseNumber.answers(in: partial).last else { continue }
+                        let d = AnswerJudge.decide(heard: heard, expected: p,
+                                                   settled: VietnameseNumber.lastIsSettled(in: partial), final: false)
+                        #expect(d != .accept, "\(t)×\(m): mới nghe \"\(partial)\" đã chốt \(heard)")
+                    }
+                    // Đọc xong: nhận đúng đáp án
+                    let full = words.joined(separator: " ")
+                    #expect(VietnameseNumber.answers(in: full).last == p, "\(t)×\(m): \"\(full)\"")
+                    #expect(AnswerJudge.decide(heard: p, expected: p, settled: true, final: false) == .accept)
+                }
+            }
+        }
+    }
+
+    @Test(arguments: [
+        ("Mười 8", 18), ("mười 8", 18), ("10 8", 18), ("20 4", 24), ("Hai mươi 4", 24), ("Chín mươi", 90),
+        ("Mười tám.", 18), ("18", 18), ("Năm mươi 6", 56), ("mười | tám", 18),
+    ])
+    func mixedWordsAndDigits(text: String, expected: Int) {
+        #expect(VietnameseNumber.answers(in: text).last == expected)
+    }
+
+    @Test func prefixesOfTheExpectedAnswer() {
+        #expect(AnswerJudge.isSpokenPrefix(10, of: 18))
+        #expect(AnswerJudge.isSpokenPrefix(2, of: 24) && AnswerJudge.isSpokenPrefix(20, of: 24))
+        #expect(AnswerJudge.isSpokenPrefix(9, of: 90))
+        #expect(!AnswerJudge.isSpokenPrefix(18, of: 18))
+        #expect(!AnswerJudge.isSpokenPrefix(19, of: 18))
+        #expect(!AnswerJudge.isSpokenPrefix(20, of: 20))
+        // Sai hẳn (không phải phần đầu) thì vẫn chấm, không chờ 1,3 giây
+        #expect(AnswerJudge.decide(heard: 19, expected: 18, settled: true, final: false) == .accept)
+        #expect(AnswerJudge.decide(heard: 10, expected: 18, settled: false, final: true) == .accept)
+    }
+}

@@ -38,7 +38,7 @@ enum VietnameseNumber {
     static func lastIsSettled(in text: String) -> Bool {
         let (tokens, spans) = spans(in: text)
         guard let last = spans.last, last.end == tokens.count - 1 else { return true }
-        if Int(tokens[last.end]) != nil { return last.value >= 10 }
+        if Int(tokens[last.end]) != nil { return last.value >= 10 && (last.value % 10 != 0 || last.value >= 100) }
         return last.value >= 11 && last.value % 10 != 0
     }
 
@@ -66,8 +66,20 @@ enum VietnameseNumber {
 
         for (i, token) in tokens.enumerated() {
             if let digits = Int(token) {
-                begin(digits, at: i)
-                flush()
+                if (1...9).contains(digits), let c = current, last == .ten || last == .tens {
+                    current = c + digits          // "mười 8" = 18, "20 4" = 24
+                    end = i
+                    last = .done
+                } else {
+                    begin(digits, at: i)
+                    if digits == 10 {
+                        last = .ten
+                    } else if digits % 10 == 0, (20...90).contains(digits) {
+                        last = .tens
+                    } else {
+                        flush()
+                    }
+                }
             } else if let unit = units[token] {
                 if let c = current, [.ten, .tens, .hundred, .linh].contains(last) {
                     current = c + unit
@@ -112,6 +124,33 @@ enum VietnameseNumber {
     }
 }
 
+/// Quyết định nhận ngay hay chờ thêm một số vừa nghe được, dựa vào đáp án đúng của câu đang hỏi.
+/// Trình nhận dạng tiếng Việt thường trả "mười" trước rồi mới thành "mười tám", nên không được chấm sai vội.
+enum AnswerJudge {
+    enum Decision: Equatable { case accept, wait(Duration) }
+
+    /// Chờ tối đa bao lâu khi số nghe được có thể là phần đầu của đáp án đúng.
+    static let prefixWait = Duration.milliseconds(1300)
+    /// Chờ bao lâu với số còn có thể nói tiếp ("chín" → "chín mươi").
+    static let settleWait = Duration.milliseconds(500)
+
+    /// `heard` có thể là phần đầu khi đọc `expected` không: 18 "mười tám" → 10; 24 "hai mươi tư" → 2, 20; 90 "chín mươi" → 9.
+    static func isSpokenPrefix(_ heard: Int, of expected: Int) -> Bool {
+        guard heard != expected else { return false }
+        switch expected {
+        case 11...19: return heard == 10 || heard == 1
+        case 20...99: return heard == expected / 10 || (expected % 10 != 0 && heard == expected / 10 * 10)
+        default: return false
+        }
+    }
+
+    static func decide(heard: Int, expected: Int?, settled: Bool, final: Bool) -> Decision {
+        if final || heard == expected { return .accept }
+        if let expected, isSpokenPrefix(heard, of: expected) { return .wait(prefixWait) }
+        return settled ? .accept : .wait(settleWait)
+    }
+}
+
 /// Nghe người học nói đáp án bằng nhận dạng giọng nói tiếng Việt của iOS.
 /// Dùng trên máy nếu máy hỗ trợ; nếu không, iOS gửi âm thanh lên máy chủ Apple để nhận dạng.
 /// App không lưu âm thanh hay chữ nhận được.
@@ -125,6 +164,8 @@ final class VoiceAnswer {
 
     @ObservationIgnored private let recognizer = SFSpeechRecognizer(locale: Locale(identifier: "vi-VN"))
     @ObservationIgnored private let box = RequestBox()
+    /// Đáp án đúng của câu đang hỏi (để không chấm sai vội khi mới nghe được "mười" của "mười tám").
+    @ObservationIgnored private var expected: Int?
     @ObservationIgnored private var engine: AVAudioEngine?
     @ObservationIgnored private var request: SFSpeechAudioBufferRecognitionRequest?
     @ObservationIgnored private var task: SFSpeechRecognitionTask?
@@ -145,8 +186,9 @@ final class VoiceAnswer {
     /// Âm lượng micro hiện tại 0…1 (để vẽ hiệu ứng ghi âm).
     func micLevel() -> Float { box.level }
 
-    func listen(onNumber: @escaping (Int) -> Void) async {
+    func listen(expecting expected: Int? = nil, onNumber: @escaping (Int) -> Void) async {
         stop()
+        self.expected = expected
         let myToken = token
         state = .starting
         guard let recognizer, recognizer.isAvailable else {
@@ -243,14 +285,16 @@ final class VoiceAnswer {
             heard = text
             acceptTask?.cancel()
             if let number = VietnameseNumber.lastNumber(in: text) {
-                if isFinal {
+                switch AnswerJudge.decide(heard: number, expected: expected,
+                                          settled: VietnameseNumber.lastIsSettled(in: text), final: isFinal) {
+                case .accept:
                     accept(number)
-                    return
-                }
-                acceptTask = Task { [weak self] in
-                    try? await Task.sleep(for: Self.settleDelay)
-                    guard !Task.isCancelled, let self, self.token == t else { return }
-                    self.accept(number)
+                case .wait(let delay):
+                    acceptTask = Task { [weak self] in
+                        try? await Task.sleep(for: max(delay, Self.settleDelay))
+                        guard !Task.isCancelled, let self, self.token == t else { return }
+                        self.accept(number)
+                    }
                 }
                 return
             }

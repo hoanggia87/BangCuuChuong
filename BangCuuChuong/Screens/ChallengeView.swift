@@ -220,7 +220,7 @@ struct ChallengeView: View {
             let newSession = PracticeSession(settings: Self.settings(for: table, mode: currentMode),
                                              advanceDelay: ChallengeRules.correctPause)
             newSession.onAnswer = { [progress] fact, correct in progress.record(fact, correct: correct) }
-            voice.nextAnswer()
+            voice.nextAnswer(expecting: newSession.question?.answer)
             session = newSession
             stage = .playing
             #if DEBUG
@@ -307,6 +307,9 @@ struct ChallengeView: View {
         }
         .onChange(of: session.phase) { _, phase in
             if phase == .finished { complete(session) }
+        }
+        .onChange(of: session.question?.id) { _, _ in
+            if mode == .voice, session.phase == .asking { voice.nextAnswer(expecting: session.question?.answer) }
         }
     }
 

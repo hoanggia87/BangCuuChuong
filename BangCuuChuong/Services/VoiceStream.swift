@@ -24,9 +24,6 @@ final class VoiceStream {
     @ObservationIgnored private var onAnswer: ((Int) -> Void)?
     @ObservationIgnored private var active = false
 
-    /// Chờ thêm bao lâu với số có thể còn nói tiếp ("chín" → "chín mươi").
-    static let settleDelay = Duration.milliseconds(500)
-
     var isUnusable: Bool { state == .denied || state == .unavailable }
 
     /// Âm lượng micro hiện tại 0…1 (đọc mỗi khung hình để vẽ hiệu ứng ghi âm).
@@ -72,7 +69,7 @@ final class VoiceStream {
             return
         }
         self.engine = engine
-        nextAnswer()
+        openRequest()
         state = .listening
     }
 
@@ -89,8 +86,22 @@ final class VoiceStream {
         if state == .listening || state == .starting { state = .idle }
     }
 
-    /// Bắt đầu nghe câu trả lời mới, bỏ mọi chữ đã nghe trước đó.
-    func nextAnswer() {
+    /// Đáp án đúng của câu đang hỏi (để biết nên nhận ngay hay chờ thêm).
+    @ObservationIgnored private var expected: Int?
+    /// Chữ của đoạn trước khi iOS tự cắt đoạn giữa chừng, ví dụ "mười" | "tám".
+    @ObservationIgnored private var carry = ""
+    @ObservationIgnored private var carryTask: Task<Void, Never>?
+
+    /// Bắt đầu nghe câu trả lời cho câu hỏi mới (có đáp án `expected`), bỏ mọi chữ đã nghe trước đó.
+    func nextAnswer(expecting expected: Int?) {
+        self.expected = expected
+        carry = ""
+        carryTask?.cancel()
+        openRequest()
+    }
+
+    /// Mở lượt nhận dạng mới (giữ phần `carry` nếu đang chờ nối đoạn).
+    private func openRequest() {
         guard active, engine != nil, let recognizer else { return }
         endRequest()
         let request = SFSpeechAudioBufferRecognitionRequest()
@@ -99,7 +110,7 @@ final class VoiceStream {
         if recognizer.supportsOnDeviceRecognition { request.requiresOnDeviceRecognition = true }
         self.request = request
         box.set(request)
-        heard = ""
+        heard = carry
         task = recognizer.recognitionTask(with: request, resultHandler: Self.resultHandler(owner: self, token: token))
     }
 
@@ -114,30 +125,44 @@ final class VoiceStream {
 
     private func handle(text: String?, isFinal: Bool, failed: Bool, token t: Int) {
         guard t == token, active else { return }
-        if let text {
-            heard = String(text.suffix(40))
-            consider(text, final: isFinal)
-        }
+        if let text, !text.isEmpty { consider(text, final: isFinal) }
         if (isFinal || failed) && t == token {
-            // Lượt nhận dạng kết thúc (im lặng lâu, hết giờ của Apple, lỗi): mở lượt mới để nghe tiếp.
+            // Lượt nhận dạng kết thúc (ngừng nói, hết giờ của Apple, lỗi): mở lượt mới để nghe tiếp.
             Task { [weak self] in
                 try? await Task.sleep(for: .milliseconds(failed ? 300 : 0))
                 guard let self, self.token == t else { return }
-                self.nextAnswer()
+                self.openRequest()
             }
         }
     }
 
-    /// Lấy đáp án cuối cùng nghe được. Số còn có thể nói tiếp thì chờ một chút rồi mới nhận.
+    /// Lấy đáp án cuối cùng nghe được rồi quyết định nhận ngay hay chờ (xem AnswerJudge).
     private func consider(_ text: String, final: Bool) {
         acceptTask?.cancel()
-        guard let value = VietnameseNumber.answers(in: text).last else { return }
-        if final || VietnameseNumber.lastIsSettled(in: text) {
+        carryTask?.cancel()
+        let full = carry.isEmpty ? text : carry + " " + text
+        heard = String(full.suffix(40))
+        guard let value = VietnameseNumber.answers(in: full).last else { return }
+
+        if final, let expected, AnswerJudge.isSpokenPrefix(value, of: expected) {
+            // iOS cắt đoạn ngay sau "mười": giữ lại để nối với đoạn sau ("tám" → 18).
+            // Nếu một lúc không nói tiếp thì mới chấm.
+            carry = full
+            let snapshot = full
+            carryTask = Task { [weak self] in
+                try? await Task.sleep(for: AnswerJudge.prefixWait)
+                guard !Task.isCancelled, let self, self.carry == snapshot else { return }
+                self.accept(value)
+            }
+            return
+        }
+        switch AnswerJudge.decide(heard: value, expected: expected, settled: VietnameseNumber.lastIsSettled(in: full), final: final) {
+        case .accept:
             accept(value)
-        } else {
+        case .wait(let delay):
             let t = token
             acceptTask = Task { [weak self] in
-                try? await Task.sleep(for: Self.settleDelay)
+                try? await Task.sleep(for: delay)
                 guard !Task.isCancelled, let self, self.token == t else { return }
                 self.accept(value)
             }
@@ -145,7 +170,9 @@ final class VoiceStream {
     }
 
     private func accept(_ value: Int) {
-        nextAnswer()            // câu trả lời kế tiếp nghe trên lượt mới
+        carry = ""
+        carryTask?.cancel()
+        openRequest()            // câu trả lời kế tiếp nghe trên lượt mới
         onAnswer?(value)
     }
 
