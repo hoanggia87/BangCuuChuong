@@ -114,6 +114,9 @@ struct ChallengeView: View {
                     rule("Ai xong 10 câu nhanh nhất đứng đầu!")
                 }
             }
+            Text("Khi đã đăng nhập Game Center, thời gian thi và biệt danh Game Center của bạn sẽ hiện trên bảng xếp hạng công khai.")
+                .font(.kid(13, .semibold)).foregroundStyle(Theme.ink.opacity(0.7))
+                .multilineTextAlignment(.center)
             if mode == .voice && voice.isUnusable {
                 Text(voice.state == .denied
                      ? "Chưa được dùng micro hoặc nhận dạng giọng nói. Bật trong Cài đặt → Cửu Chương Vui, hoặc chọn \"Bấm số\"."
