@@ -123,6 +123,7 @@ struct RankingView: View {
     var body: some View {
         ZStack {
             PlayfulBackground()
+            ScrollViewReader { proxy in
             ScrollView {
                 VStack(spacing: 16) {
                     Text(weekly ? "Tuần này" : "Mọi thời điểm")
@@ -131,10 +132,21 @@ struct RankingView: View {
                         .background(Capsule().fill(Theme.green))
                         .overlay(Capsule().stroke(Theme.greenDark, lineWidth: 2))
                     content
+                    Color.clear.frame(height: 1).id("bottom")
                 }
                 .padding(20)
                 .frame(maxWidth: 640)
                 .frame(maxWidth: .infinity)
+            }
+            #if DEBUG
+            .onAppear {
+                guard ProcessInfo.processInfo.arguments.contains("-autoScroll") else { return }
+                Task {
+                    try? await Task.sleep(for: .milliseconds(3000))
+                    withAnimation(.easeInOut(duration: 2.5)) { proxy.scrollTo("bottom", anchor: .bottom) }
+                }
+            }
+            #endif
             }
         }
         .safeAreaInset(edge: .bottom) { bottomBar }

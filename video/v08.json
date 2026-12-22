@@ -1,0 +1,28 @@
+{
+ "clips": [
+  {
+   "rec": "r08",
+   "start": 2.8,
+   "end": 13.8
+  }
+ ],
+ "captions": [
+  {
+   "title": "Con đã thuộc bao nhiêu phép?",
+   "start": 0,
+   "end": 3.0
+  },
+  {
+   "title": "90 ô cho 90 phép nhân",
+   "start": 3.05,
+   "end": 7.5,
+   "subtitle": "Mỗi ô đổi màu theo mức thuộc"
+  },
+  {
+   "title": "Thấy rõ tiến bộ mỗi ngày",
+   "start": 7.55,
+   "end": 11.0
+  }
+ ],
+ "end_card": 4.0
+}

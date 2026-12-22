@@ -8,6 +8,9 @@ struct BangCuuChuongApp: App {
 
     init() {
         UserDefaults.standard.register(defaults: [Prefs.soundOn: true, Prefs.voiceOn: true])
+        #if DEBUG
+        DemoLog.begin()
+        #endif
     }
 
     var body: some Scene {
@@ -68,6 +71,12 @@ struct RootView: View {
             path = [.ranking]
             if let j = args.firstIndex(of: "-rankTable"), j + 1 < args.count, let n = Int(args[j + 1]) {
                 path.append(.board(table: n, weekly: !args.contains("-allTime")))
+            }
+            if let j = args.firstIndex(of: "-autoOpenBoard"), j + 1 < args.count, let n = Int(args[j + 1]) {
+                Task {
+                    try? await Task.sleep(for: .milliseconds(3200))
+                    path.append(.board(table: n, weekly: true))
+                }
             }
         }
         if value.hasPrefix("table"), let n = Int(value.dropFirst(5)) { path = [.learn, .table(n)] }

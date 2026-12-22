@@ -127,9 +127,26 @@ struct TableDetailView: View {
                     }
                 }
             }
+            if let i = args.firstIndex(of: "-demoReveal"), i + 1 < args.count {
+                // Quay video: che kết quả rồi chạm lật từng dòng, có giọng đọc
+                let rows = args[i + 1].split(separator: ",").compactMap { Int($0) }
+                Task {
+                    try? await Task.sleep(for: .milliseconds(2400))
+                    for m in rows {
+                        withAnimation(.easeOut(duration: 0.15)) { demoTouch = m }
+                        try? await Task.sleep(for: .milliseconds(250))
+                        SoundFX.shared.play(.tap)
+                        withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) { _ = revealed.insert(m) }
+                        Speaker.shared.speak(Fact(table: table, multiplier: m).spoken)
+                        try? await Task.sleep(for: .milliseconds(300))
+                        withAnimation(.easeOut(duration: 0.3)) { demoTouch = nil }
+                        try? await Task.sleep(for: .milliseconds(1250))
+                    }
+                }
+            }
             if args.contains("-hideAnswers") {
                 hideAnswers = true
-                revealed = [1, 2, 3]
+                revealed = args.contains("-demoReveal") ? [] : [1, 2, 3]
             }
             if let i = args.firstIndex(of: "-expand"), i + 1 < args.count, let m = Int(args[i + 1]) {
                 revealed.insert(m)

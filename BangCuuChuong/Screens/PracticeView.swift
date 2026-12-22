@@ -8,6 +8,7 @@ struct PracticeView: View {
     @State private var praise = Theme.praises[0]
     @State private var voice = VoiceAnswer()
     @State private var listenTask: Task<Void, Never>?
+    @State private var demoPick: Int?
 
     private var usesVoice: Bool { session.settings.answerMode == .voice }
 
@@ -36,6 +37,9 @@ struct PracticeView: View {
             listenSoon(after: .milliseconds(600))
         }
         .onAppear {
+            #if DEBUG
+            startAutoplay()
+            #endif
             readQuestionIfNeeded()
             #if DEBUG
             let demoVoice = ProcessInfo.processInfo.arguments.contains("-demoVoice")
@@ -235,7 +239,8 @@ struct PracticeView: View {
             WrongPanel(question: q) { session.advance() }
                 .transition(.move(edge: .bottom).combined(with: .opacity))
         } else if session.settings.answerMode == .choices {
-            ChoiceGrid(question: q, phase: session.phase, eliminated: session.eliminated, height: keyHeight * 1.2) { session.submit($0) }
+            ChoiceGrid(question: q, phase: session.phase, eliminated: session.eliminated, height: keyHeight * 1.2,
+                       touched: demoPick) { session.submit($0) }
         } else if usesVoice && !voice.isUnusable {
             VoicePad(voice: voice, size: keyHeight * 1.6, active: session.phase == .asking) {
                 if voice.state == .listening {
@@ -262,6 +267,39 @@ struct PracticeView: View {
                 .allowsHitTesting(session.phase == .asking)
         }
     }
+
+    // MARK: - Tự chơi (chỉ để quay video demo)
+
+    #if DEBUG
+    /// -autoplay "wwc,c,c": mỗi nhóm là một câu; w = chọn sai, c = chọn đúng. -autoplayPace <ms> = thời gian "nghĩ".
+    private func startAutoplay() {
+        let args = ProcessInfo.processInfo.arguments
+        guard let i = args.firstIndex(of: "-autoplay"), i + 1 < args.count else { return }
+        let script = args[i + 1].split(separator: ",").map(String.init)
+        let pace = args.firstIndex(of: "-autoplayPace").flatMap { Int(args[$0 + 1]) } ?? 900
+        Task {
+            try? await Task.sleep(for: .milliseconds(1400))
+            for steps in script {
+                for step in steps {
+                    guard session.phase == .asking, let q = session.question else { return }
+                    try? await Task.sleep(for: .milliseconds(pace))
+                    let wrong = q.choices.first { $0 != q.answer && !session.eliminated.contains($0) } ?? q.answer + 1
+                    let value = step == "w" ? wrong : q.answer
+                    withAnimation(.easeOut(duration: 0.15)) { demoPick = value }
+                    try? await Task.sleep(for: .milliseconds(220))
+                    session.submit(value)
+                    withAnimation(.easeOut(duration: 0.3)) { demoPick = nil }
+                    try? await Task.sleep(for: .milliseconds(step == "w" ? 700 : 300))
+                }
+                // chờ sang câu kế
+                let id = session.question?.id
+                for _ in 0..<40 where session.question?.id == id && session.phase != .finished {
+                    try? await Task.sleep(for: .milliseconds(50))
+                }
+            }
+        }
+    }
+    #endif
 
     // MARK: - Hành vi
 
@@ -428,6 +466,7 @@ private struct ChoiceGrid: View {
     let phase: PracticeSession.Phase
     let eliminated: Set<Int>
     let height: CGFloat
+    var touched: Int? = nil
     let onPick: (Int) -> Void
 
     var body: some View {
@@ -454,6 +493,15 @@ private struct ChoiceGrid: View {
                     capsule: true,
                     depth: 4))
                 .allowsHitTesting(!crossedOut)
+                .overlay {
+                    if touched == value {
+                        // Vòng tròn chỉ chỗ chạm (chỉ khi quay video demo)
+                        Circle().fill(.white.opacity(0.55))
+                            .overlay(Circle().stroke(Theme.ink.opacity(0.6), lineWidth: 3))
+                            .frame(width: 64, height: 64)
+                            .transition(.scale(scale: 1.6).combined(with: .opacity))
+                    }
+                }
                 .opacity(phase == .correct && !isAnswer ? 0.4 : 1)
                 .scaleEffect(won ? 1.05 : 1)
             }

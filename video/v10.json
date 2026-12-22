@@ -1,0 +1,28 @@
+{
+ "clips": [
+  {
+   "rec": "r10",
+   "start": 4.0,
+   "end": 18.6
+  }
+ ],
+ "captions": [
+  {
+   "title": "5 × ? = 15",
+   "start": 0,
+   "end": 3.3,
+   "subtitle": "Câu hỏi ngược"
+  },
+  {
+   "title": "Hiểu phép nhân, không học vẹt",
+   "start": 3.35,
+   "end": 9.0
+  },
+  {
+   "title": "Chuẩn bị tốt cho phép chia",
+   "start": 9.05,
+   "end": 14.6
+  }
+ ],
+ "end_card": 4.0
+}

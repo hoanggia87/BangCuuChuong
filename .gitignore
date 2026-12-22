@@ -9,3 +9,4 @@ screenshots/raw/
 .dd-device/
 video/build/
 video/out/
+__pycache__/

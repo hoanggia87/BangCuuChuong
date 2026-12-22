@@ -1,0 +1,40 @@
+{
+ "clips": [
+  {
+   "rec": "r01",
+   "start": 4.0,
+   "end": 14.6
+  },
+  {
+   "rec": "r01",
+   "start": 23.4,
+   "end": 27.5
+  }
+ ],
+ "captions": [
+  {
+   "title": "Chỉ cần NÓI đáp án!",
+   "start": 0,
+   "end": 4.0,
+   "subtitle": "App tự nghe và chấm"
+  },
+  {
+   "title": "Nghe được số hai chữ số",
+   "start": 4.05,
+   "end": 7.6,
+   "subtitle": "bảy mươi hai, chín mươi…"
+  },
+  {
+   "title": "Nói sai thì nói lại",
+   "start": 7.65,
+   "end": 10.6
+  },
+  {
+   "title": "Kỷ lục mới!",
+   "start": 10.65,
+   "end": 14.7,
+   "subtitle": "Thi bảng 9, 10 câu"
+  }
+ ],
+ "end_card": 4.0
+}

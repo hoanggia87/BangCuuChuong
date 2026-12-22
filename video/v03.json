@@ -1,0 +1,34 @@
+{
+ "clips": [
+  {
+   "rec": "r03",
+   "start": 4.2,
+   "end": 12.8
+  },
+  {
+   "rec": "r03",
+   "start": 16.6,
+   "end": 23.0
+  }
+ ],
+ "captions": [
+  {
+   "title": "Con thuộc bảng 9 trong bao nhiêu giây?",
+   "start": 0,
+   "end": 3.5
+  },
+  {
+   "title": "Bấm số thật nhanh",
+   "start": 3.55,
+   "end": 10.3,
+   "subtitle": "10 câu bảng 9, tính giờ"
+  },
+  {
+   "title": "Kỷ lục mới!",
+   "start": 10.35,
+   "end": 15.0,
+   "subtitle": "Vào bảng xếp hạng tuần"
+  }
+ ],
+ "end_card": 4.0
+}

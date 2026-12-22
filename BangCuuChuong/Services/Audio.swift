@@ -48,6 +48,9 @@ final class SoundFX {
     var enabled: Bool { UserDefaults.standard.bool(forKey: Prefs.soundOn) }
 
     func play(_ effect: Effect) {
+        #if DEBUG
+        DemoLog.mark("sfx:\(effect)")
+        #endif
         haptic(effect)
         guard enabled, prepareEngine(), let buffer = buffer(for: effect) else { return }
         player.scheduleBuffer(buffer, at: nil, options: .interrupts, completionHandler: nil)
@@ -133,6 +136,9 @@ final class Speaker: NSObject, AVSpeechSynthesizerDelegate {
     var enabled: Bool { UserDefaults.standard.bool(forKey: Prefs.voiceOn) && hasVoice }
 
     func speak(_ text: String) {
+        #if DEBUG
+        DemoLog.mark("say:\(text)")
+        #endif
         guard enabled else { return }
         stop()
         synth.speak(makeUtterance(text))
@@ -140,6 +146,9 @@ final class Speaker: NSObject, AVSpeechSynthesizerDelegate {
 
     /// Đọc và chờ đọc xong (dùng cho "Đọc cả bảng").
     func speakAndWait(_ text: String) async {
+        #if DEBUG
+        DemoLog.mark("say:\(text)")
+        #endif
         guard enabled else {
             try? await Task.sleep(for: .milliseconds(900))
             return

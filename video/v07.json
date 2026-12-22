@@ -1,0 +1,33 @@
+{
+ "clips": [
+  {
+   "rec": "r07",
+   "start": 3.9,
+   "end": 18.8
+  }
+ ],
+ "captions": [
+  {
+   "title": "Đúng liên tiếp được khen!",
+   "start": 0,
+   "end": 4.1
+  },
+  {
+   "title": "Đúng 3 câu liền, 4 câu liền…",
+   "start": 4.15,
+   "end": 9.9,
+   "subtitle": "Chuỗi đúng tăng dần"
+  },
+  {
+   "title": "Pháo giấy chúc mừng!",
+   "start": 9.95,
+   "end": 13.1
+  },
+  {
+   "title": "Siêu sao cửu chương!",
+   "start": 13.15,
+   "end": 14.9
+  }
+ ],
+ "end_card": 4.0
+}

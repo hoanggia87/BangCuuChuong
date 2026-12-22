@@ -106,6 +106,15 @@ final class ProgressStore {
     }
 
     #if DEBUG
+    /// Chỉ để quay video: đặt mức một phép tính trong bộ nhớ (không lưu, không đồng bộ).
+    func demoSet(_ fact: Fact, level: Int) { levels[fact.id] = level }
+    func demoClear() { levels = [:] }
+
+    /// Mức mẫu của từng phép (dùng chung cho ảnh chụp và video).
+    static func demoLevel(table t: Int, multiplier m: Int) -> Int {
+        t <= 3 ? 3 : t <= 5 ? (m <= 7 ? 3 : 2) : t == 6 ? (m <= 4 ? 2 : 1) : (m <= 2 ? 1 : 0)
+    }
+
     /// Dữ liệu mẫu để chụp màn hình (chỉ trong bộ nhớ, không lưu, không đồng bộ).
     func seedDemo() {
         for t in Fact.tables {

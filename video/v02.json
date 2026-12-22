@@ -1,0 +1,50 @@
+{
+ "clips": [
+  {
+   "rec": "r02a",
+   "start": 1.7,
+   "end": 3.5
+  },
+  {
+   "rec": "r02b",
+   "start": 3.0,
+   "end": 8.0
+  },
+  {
+   "rec": "r02c",
+   "start": 4.2,
+   "end": 10.2
+  },
+  {
+   "rec": "r05",
+   "start": 6.0,
+   "end": 8.5
+  }
+ ],
+ "captions": [
+  {
+   "title": "3 bước thuộc cửu chương",
+   "start": 0,
+   "end": 1.8
+  },
+  {
+   "title": "1. Học",
+   "start": 1.85,
+   "end": 6.8,
+   "subtitle": "Chạm để nghe, xem chấm tròn"
+  },
+  {
+   "title": "2. Luyện tập",
+   "start": 6.85,
+   "end": 12.8,
+   "subtitle": "Chọn đáp án đúng"
+  },
+  {
+   "title": "3. Thi đấu",
+   "start": 12.85,
+   "end": 15.3,
+   "subtitle": "Lên bảng xếp hạng (hình minh hoạ)"
+  }
+ ],
+ "end_card": 4.0
+}

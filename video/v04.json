@@ -1,0 +1,34 @@
+{
+ "clips": [
+  {
+   "rec": "r04",
+   "start": 3.9,
+   "end": 15.5
+  }
+ ],
+ "captions": [
+  {
+   "title": "Lỡ chọn sai thì sao?",
+   "start": 0,
+   "end": 2.6
+  },
+  {
+   "title": "Thử lại đến khi đúng",
+   "start": 2.65,
+   "end": 4.6,
+   "subtitle": "Không bị trừ điểm"
+  },
+  {
+   "title": "Có chấm tròn gợi ý",
+   "start": 4.65,
+   "end": 8.0,
+   "subtitle": "Đếm chấm là ra đáp án"
+  },
+  {
+   "title": "Tự tìm ra, nhớ lâu hơn",
+   "start": 8.05,
+   "end": 11.6
+  }
+ ],
+ "end_card": 4.0
+}

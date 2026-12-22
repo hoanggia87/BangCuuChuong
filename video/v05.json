@@ -1,0 +1,29 @@
+{
+ "clips": [
+  {
+   "rec": "r05",
+   "start": 2.8,
+   "end": 13.8
+  }
+ ],
+ "captions": [
+  {
+   "title": "Ai thuộc bảng nhân nhanh nhất?",
+   "start": 0,
+   "end": 3.0
+  },
+  {
+   "title": "Bảng xếp hạng từng bảng",
+   "start": 3.05,
+   "end": 7.0,
+   "subtitle": "Hình minh hoạ"
+  },
+  {
+   "title": "Thi để lên top!",
+   "start": 7.05,
+   "end": 11.0,
+   "subtitle": "Hình minh hoạ"
+  }
+ ],
+ "end_card": 4.0
+}

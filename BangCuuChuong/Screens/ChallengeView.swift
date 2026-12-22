@@ -80,6 +80,7 @@ struct ChallengeView: View {
             if args.contains("-keypad") { modeRaw = ChallengeMode.keypad.rawValue }
             if args.contains("-demoChallengeDone") { showDemoDone() }
             if args.contains("-challengeStart") { startCountdown() }
+            startAutoplay()
             #endif
         }
         .onDisappear {
@@ -227,7 +228,9 @@ struct ChallengeView: View {
             session = newSession
             stage = .playing
             #if DEBUG
-            if ProcessInfo.processInfo.arguments.contains("-demoVoice") { voice.showDemo(heard: "hai mươi") }
+            if ProcessInfo.processInfo.arguments.contains("-demoVoice") && !ProcessInfo.processInfo.arguments.contains("-autoplay") {
+                voice.showDemo(heard: "hai mươi")
+            }
             #endif
         }
     }
@@ -459,6 +462,59 @@ struct ChallengeView: View {
     }
 
     #if DEBUG
+    /// -autoplay "c,c,wc,c": mỗi nhóm là một câu; w = trả lời sai, c = đúng. -autoplayPace <ms>.
+    /// Kiểu Nói: hiện dần từng chữ như đang nghe; kiểu Bấm số: hiện từng chữ số.
+    private func startAutoplay() {
+        let args = ProcessInfo.processInfo.arguments
+        guard let i = args.firstIndex(of: "-autoplay"), i + 1 < args.count else { return }
+        let script = args[i + 1].split(separator: ",").map(String.init)
+        let pace = args.firstIndex(of: "-autoplayPace").flatMap { Int(args[$0 + 1]) } ?? 350
+        Task {
+            for _ in 0..<200 where stage != .playing { try? await Task.sleep(for: .milliseconds(50)) }
+            try? await Task.sleep(for: .milliseconds(300))
+            for steps in script {
+                for step in steps {
+                    guard stage == .playing, let session, session.phase == .asking, let q = session.question else { return }
+                    let value = step == "w" ? (q.answer >= 20 ? q.answer - 10 : q.answer + 1) : q.answer
+                    try? await Task.sleep(for: .milliseconds(pace))
+                    if mode == .voice {
+                        let words = Self.words(value)
+                        DemoLog.mark("kid:\(words.joined(separator: " "))")
+                        for k in 1...words.count {
+                            voice.showDemo(heard: words.prefix(k).joined(separator: " "))
+                            try? await Task.sleep(for: .milliseconds(230))
+                        }
+                    } else {
+                        for ch in String(value) {
+                            session.typeDigit(Int(String(ch))!)
+                            SoundFX.shared.play(.tap)
+                            try? await Task.sleep(for: .milliseconds(170))
+                        }
+                    }
+                    answer(value)
+                    voice.showDemo(heard: "")
+                    try? await Task.sleep(for: .milliseconds(step == "w" ? 650 : 50))
+                }
+                let id = session?.question?.id
+                for _ in 0..<40 where session?.question?.id == id && stage == .playing {
+                    try? await Task.sleep(for: .milliseconds(50))
+                }
+            }
+        }
+    }
+
+    /// Cách đọc số tiếng Việt (để giả lập chữ nghe được khi quay demo).
+    static func words(_ n: Int) -> [String] {
+        let u = ["không", "một", "hai", "ba", "bốn", "năm", "sáu", "bảy", "tám", "chín"]
+        if n < 10 { return [u[n]] }
+        if n == 10 { return ["mười"] }
+        let t = n / 10, r = n % 10
+        var w = t == 1 ? ["mười"] : [u[t], "mươi"]
+        if r == 0 { return w }
+        w.append(r == 5 ? "lăm" : (r == 1 && t >= 2) ? "mốt" : (r == 4 && t >= 2) ? "tư" : u[r])
+        return w
+    }
+
     private func showDemoDone() {
         run = Run(time: 1534, wrong: 1)
         outcome = ChallengeBook.Outcome(time: 1534, previousBest: 1971, isPersonalBest: true, isWeeklyBest: true, total: nil, weeklyTotal: nil)

@@ -57,6 +57,26 @@ struct AchievementsView: View {
             }
         }
         .kidNavTitle("Thành tích")
+        #if DEBUG
+        .onAppear {
+            guard ProcessInfo.processInfo.arguments.contains("-animateProgress") else { return }
+            // Quay video: 90 ô đổi màu dần từ "chưa học" tới "thuộc rồi"
+            progress.demoClear()
+            Task {
+                try? await Task.sleep(for: .milliseconds(1500))
+                for pass in 1...3 {
+                    for t in Fact.tables {
+                        withAnimation(.easeOut(duration: 0.25)) {
+                            for m in Fact.multipliers where ProgressStore.demoLevel(table: t, multiplier: m) >= pass {
+                                progress.demoSet(Fact(table: t, multiplier: m), level: pass)
+                            }
+                        }
+                        try? await Task.sleep(for: .milliseconds(260))
+                    }
+                }
+            }
+        }
+        #endif
         .confirmationDialog("Xoá hết thành tích?", isPresented: $confirmReset, titleVisibility: .visible) {
             Button("Xoá hết", role: .destructive) { progress.reset() }
             Button("Huỷ", role: .cancel) {}

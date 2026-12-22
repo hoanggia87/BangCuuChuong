@@ -1,0 +1,28 @@
+{
+ "clips": [
+  {
+   "rec": "r09",
+   "start": 3.3,
+   "end": 17.6
+  }
+ ],
+ "captions": [
+  {
+   "title": "Che kết quả, tự kiểm tra",
+   "start": 0,
+   "end": 3.0
+  },
+  {
+   "title": "Nhẩm trước, chạm để lật",
+   "start": 3.05,
+   "end": 9.0,
+   "subtitle": "App đọc to từng phép"
+  },
+  {
+   "title": "Thuộc từng dòng một",
+   "start": 9.05,
+   "end": 14.3
+  }
+ ],
+ "end_card": 4.0
+}
