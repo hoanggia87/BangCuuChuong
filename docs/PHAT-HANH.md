@@ -59,7 +59,7 @@ Chụp bằng `xcrun simctl launch` thì viết tham số trực tiếp; trong z
 1. Tăng `MARKETING_VERSION` trong `project.yml`, sửa mục "What's New" trong `docs/marketing.md`.
 2. `sh tools/release_testflight.sh` (archive + ký + upload).
 3. `node tools/asc/setup_store.mjs` (tự tạo phiên bản mới, điền nội dung; ảnh chụp tự chép từ bản trước, thêm `--screenshots` nếu muốn thay ảnh).
-4. Khi build xử lý xong: gắn build vào phiên bản và nộp duyệt (App Store Connect → Add for Review, hoặc qua API).
+4. `node tools/asc/submit_version.mjs <build>`: chờ build xử lý xong, gắn build, bật Game Center cho phiên bản, đưa phiên bản + bảng xếp hạng chưa duyệt vào hồ sơ và nộp.
 
 Bật thêm capability (như iCloud ở 1.0.1) thì profile "BangCuuChuong App Store" bị vô hiệu: phải xoá và tạo lại profile cùng tên (API `/v1/profiles`).
 
@@ -67,4 +67,4 @@ Bật thêm capability (như iCloud ở 1.0.1) thì profile "BangCuuChuong App S
 
 - 20 bảng xếp hạng tạo bằng `node tools/asc/setup_game_center.mjs` (mã khớp `Leaderboards` trong `BangCuuChuong/Model/Challenge.swift`).
 - Bảng tuần lặp 7 ngày từ thứ Hai 28/12/2026 00:00 giờ VN (Apple không cho ngày bắt đầu trong quá khứ, chỉ nhận `FREQ=DAILY;INTERVAL=7`, `PT168H`).
-- Lần đầu có Game Center, khi nộp phiên bản phải chọn các bảng xếp hạng trong mục Game Center của phiên bản.
+- Bảng xếp hạng mới có "phiên bản" riêng (API v2, trạng thái PREPARE_FOR_SUBMISSION) và phải nằm trong cùng hồ sơ nộp với phiên bản app (`submit_version.mjs` tự làm). 1.1.0 nộp 2026-12-22 kèm 20 bảng.
