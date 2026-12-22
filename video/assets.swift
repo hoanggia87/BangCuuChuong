@@ -4,6 +4,18 @@
 import SwiftUI
 import AppKit
 import ImageIO
+import CoreImage
+
+let storeURL = "https://apps.apple.com/vn/app/id6849432709"
+
+/// Mã QR sắc nét (không nội suy) dẫn tới trang App Store.
+func qrImage(_ text: String) -> CGImage {
+    let f = CIFilter(name: "CIQRCodeGenerator")!
+    f.setValue(Data(text.utf8), forKey: "inputMessage")
+    f.setValue("M", forKey: "inputCorrectionLevel")
+    let out = f.outputImage!.transformed(by: CGAffineTransform(scaleX: 12, y: 12))
+    return CIContext().createCGImage(out, from: out.extent)!
+}
 
 func hex(_ v: UInt32) -> Color {
     Color(.sRGB, red: Double((v >> 16) & 0xFF) / 255, green: Double((v >> 8) & 0xFF) / 255, blue: Double(v & 0xFF) / 255)
@@ -93,12 +105,13 @@ struct CaptionView: View {
 
 struct EndCard: View {
     let icon: NSImage
+    let qr: CGImage
     var body: some View {
         ZStack {
             sun
             Circle().fill(sunLight).frame(width: 900).offset(x: 360, y: -760)
-            VStack(spacing: 34) {
-                Image(nsImage: icon).resizable().frame(width: 300, height: 300)
+            VStack(spacing: 30) {
+                Image(nsImage: icon).resizable().frame(width: 250, height: 250)
                     .clipShape(RoundedRectangle(cornerRadius: 70, style: .continuous))
                     .overlay(RoundedRectangle(cornerRadius: 70, style: .continuous).stroke(ink, lineWidth: 6))
                 Outlined(text: "Cửu Chương Vui", size: 92)
@@ -109,6 +122,16 @@ struct EndCard: View {
                     .padding(.horizontal, 44).padding(.vertical, 24)
                     .background(RoundedRectangle(cornerRadius: 26).fill(hex(0x111111)))
                 Text("iPhone · iPad · Không quảng cáo").font(rounded(32, .heavy)).foregroundStyle(ink.opacity(0.8))
+                VStack(spacing: 12) {
+                    Image(decorative: qr, scale: 1).interpolation(.none).resizable()
+                        .frame(width: 330, height: 330)
+                        .padding(16)
+                        .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(.white))
+                    Text("Quét để tải app").font(rounded(36, .black)).foregroundStyle(ink)
+                }
+                .padding(22)
+                .background(RoundedRectangle(cornerRadius: 36, style: .continuous).fill(cream))
+                .overlay(RoundedRectangle(cornerRadius: 36, style: .continuous).stroke(ink, lineWidth: 5))
             }
         }
         .frame(width: 1080, height: 1920)
@@ -136,7 +159,7 @@ MainActor.assumeIsolated {
     let icon = NSImage(contentsOf: root.appendingPathComponent("BangCuuChuong/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon.png"))!
     save(Background(icon: icon), out.appendingPathComponent("bg.png"), alpha: false)
     save(Mask(), out.appendingPathComponent("mask.png"), alpha: false)
-    save(EndCard(icon: icon), out.appendingPathComponent("end.png"), alpha: false)
+    save(EndCard(icon: icon, qr: qrImage(storeURL)), out.appendingPathComponent("end.png"), alpha: false)
     for (i, c) in spec.captions.enumerated() {
         save(CaptionView(caption: c), out.appendingPathComponent("cap\(i).png"), alpha: true)
     }
