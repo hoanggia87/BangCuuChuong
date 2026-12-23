@@ -102,6 +102,7 @@ struct PracticeSetupView: View {
         guard !loaded else { return }
         s = store.practice
         if let preset { s.tables = [preset] }
+        if s.answerMode == .voice && !VoiceAnswer.isSupported { s.answerMode = .choices }
         loaded = true
         #if DEBUG
         let args = ProcessInfo.processInfo.arguments

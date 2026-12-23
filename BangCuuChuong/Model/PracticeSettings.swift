@@ -10,7 +10,8 @@ struct PracticeSettings: Codable, Hashable, Sendable {
     var order: Order = .random
     var length: Length = .ten
     var kind: Kind = .product
-    var answerMode: AnswerMode = .choices
+    /// Mặc định nói đáp án (máy không hỗ trợ tiếng Việt thì màn cài đặt tự đổi sang chọn đáp án).
+    var answerMode: AnswerMode = .voice
     /// 0 = không đếm giờ.
     var secondsPerQuestion: Int = 0
     /// Sai thì người học làm lại ngay câu đó cho đến khi đúng (tắt: hiện đáp án rồi qua câu).

@@ -267,7 +267,8 @@ final class VoiceAnswer {
     nonisolated static func requestPermissions() async -> Bool {
         #if DEBUG
         // Quay video demo (tự chơi): không hiện hộp xin quyền của iOS.
-        if ProcessInfo.processInfo.arguments.contains("-autoplay") { return true }
+        let demoArgs = ProcessInfo.processInfo.arguments
+        if demoArgs.contains("-autoplay") || demoArgs.contains("-demoVoice") { return true }
         #endif
         let speechOK: Bool
         if SFSpeechRecognizer.authorizationStatus() == .authorized {

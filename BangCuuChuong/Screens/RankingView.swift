@@ -282,7 +282,10 @@ struct RankingView: View {
             let done = weekly ? ChallengeBook.tables.filter { records.weekBest($0) != nil }.count : records.book.completedTables
             return "Bạn đã có kỷ lục \(done)/9 bảng\(weekly ? " trong tuần" : ""). Thi đủ 9 bảng để vào bảng tổng!"
         }
-        let best = (weekly ? records.weekBest(selection) : records.best(selection)).map(RaceTime.format)
+        var best = (weekly ? records.weekBest(selection) : records.best(selection)).map(RaceTime.format)
+        #if DEBUG
+        if demo, let local = board?.local { best = RaceTime.format(local.time) }   // khớp với dòng "(bạn)" của dữ liệu mẫu
+        #endif
         return best.map { "Kỷ lục bảng \(selection) của bạn\(weekly ? " tuần này" : ""): \($0)" } ?? "Bạn chưa thi bảng \(selection)\(weekly ? " trong tuần này" : "")."
     }
 }
