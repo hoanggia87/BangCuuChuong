@@ -15,12 +15,21 @@
 - Trả lời sai thì làm lại câu đó đến khi đúng, có gợi ý từ lần sai thứ hai; câu sai được hỏi lại sau vài câu.
 - Đồng bộ: tiến độ tự đồng bộ qua iCloud giữa các máy cùng Apple ID, không cần tạo tài khoản.
 - Thành tích: sao cho từng bảng (tối đa 27 sao) và bảng màu 90 phép tính cho biết phép nào đã thuộc.
+- Thi đấu & xếp hạng: 10 câu của một bảng nhân, tính giờ, trả lời bằng giọng nói hoặc bấm số; so thời gian trên bảng xếp hạng Game Center theo tuần và mọi thời điểm (đăng nhập Game Center là tuỳ chọn).
+- Ủng hộ tác giả (tự nguyện, không mở khoá gì): mua hàng trong ứng dụng từ bản 1.2, hoặc chuyển khoản VietQR trên trang giới thiệu.
 
 ## Quyền riêng tư
 
-Không tài khoản, không quảng cáo, không công cụ theo dõi. Tiến độ lưu trên thiết bị và iCloud riêng của người dùng (nhà phát triển không truy cập được). Micro chỉ dùng khi người dùng bật chế độ "Nói đáp án". Chi tiết: https://hoanggia87.github.io/BangCuuChuong/privacy.html
+Không tài khoản, không quảng cáo, không công cụ theo dõi. Tiến độ lưu trên thiết bị và iCloud riêng của người dùng (nhà phát triển không truy cập được). Micro chỉ dùng khi trả lời bằng giọng nói; app không ghi âm, không lưu giọng nói. Chi tiết: https://hoanggia87.github.io/BangCuuChuong/privacy.html
+
+## Nội dung học tập (miễn phí, không cần app)
+
+- Bảng cửu chương 1–9 đầy đủ kèm mẹo nhớ từng bảng và thứ tự học dễ nhất: https://hoanggia87.github.io/BangCuuChuong/bang-cuu-chuong.html
+- 30 mẹo học thuộc bảng cửu chương nhanh, nhớ lâu (quy luật bảng 9, bảng 5, gấp đôi, đổi chỗ thừa số, tự kiểm tra kết quả): https://hoanggia87.github.io/BangCuuChuong/meo-hoc-thuoc-bang-cuu-chuong.html
+- Chơi thử luyện tập ngay trên web: https://hoanggia87.github.io/BangCuuChuong/#thu-ngay
 
 ## Trang khác
 
 - Hỗ trợ và câu hỏi thường gặp: https://hoanggia87.github.io/BangCuuChuong/support.html
+- Fanpage (thử thách toán và mẹo mỗi ngày): https://www.facebook.com/cuuchuongvui
 - Mã nguồn: https://github.com/hoanggia87/BangCuuChuong

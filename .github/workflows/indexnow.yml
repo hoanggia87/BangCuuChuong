@@ -1,0 +1,19 @@
+name: Báo Bing trang web đã thay đổi (IndexNow)
+
+on:
+  push:
+    branches: [main]
+    paths: ['docs/**.html', 'docs/sitemap.xml', 'docs/llms.txt']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Chờ GitHub Pages cập nhật
+        run: sleep 90
+      - run: python3 tools/indexnow.py
