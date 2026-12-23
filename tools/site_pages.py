@@ -11,6 +11,7 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 SITE = 'https://hoanggia87.github.io/BangCuuChuong/'
 STORE = 'https://apps.apple.com/vn/app/id6849432709'
 FANPAGE = 'https://www.facebook.com/cuuchuongvui'
+YOUTUBE = 'https://www.youtube.com/@cuuchuongvui'
 TODAY = date.today().isoformat()
 e = html.escape
 
@@ -92,7 +93,7 @@ def page(path: str, title: str, desc: str, h1: str, body: str, ld: list) -> None
 <div class="card noprint"><h2>Luyện mỗi ngày với app Cửu Chương Vui</h2>
 <p>App miễn phí cho iPhone, iPad: nghe đọc từng bảng, hình chấm tròn minh hoạ, luyện mỗi lần một câu (chọn, bấm số hoặc nói đáp án), thi đấu và xếp hạng. Không quảng cáo, không cần mạng.</p>
 <a class="cta" href="{STORE}">Tải miễn phí trên App Store</a><a class="cta alt" href="./#thu-ngay">Chơi thử trên web</a></div>
-<footer><a href="./">Trang chủ</a><a href="bang-cuu-chuong.html">Bảng cửu chương</a><a href="meo-hoc-thuoc-bang-cuu-chuong.html">Mẹo học thuộc</a><a href="support.html">Hỗ trợ</a><a href="{FANPAGE}">Fanpage</a><br>Cập nhật {date.fromisoformat(TODAY):%d/%m/%Y} · © Trần Hoàng Gia</footer>
+<footer><a href="./">Trang chủ</a><a href="bang-cuu-chuong.html">Bảng cửu chương</a><a href="meo-hoc-thuoc-bang-cuu-chuong.html">Mẹo học thuộc</a><a href="support.html">Hỗ trợ</a><a href="{FANPAGE}">Facebook</a><a href="{YOUTUBE}">YouTube</a><br>Cập nhật {date.fromisoformat(TODAY):%d/%m/%Y} · © Trần Hoàng Gia</footer>
 </div></body></html>
 """
     open(os.path.join(ROOT, 'docs', path), 'w', encoding='utf-8').write(doc)

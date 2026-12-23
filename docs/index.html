@@ -57,6 +57,7 @@
    "sameAs": [
     "https://apps.apple.com/vn/app/id6849432709",
     "https://www.facebook.com/cuuchuongvui",
+    "https://www.youtube.com/@cuuchuongvui",
     "https://github.com/hoanggia87/BangCuuChuong"
    ],
    "image": "https://hoanggia87.github.io/BangCuuChuong/icon.png",
@@ -432,6 +433,11 @@ nav .links a:hover { opacity: 1; text-decoration: underline; text-underline-offs
 .donate h4 + p { margin-top: 0; }
 .donate p + h4 { margin-top: 22px; }
 @media (max-width: 760px) { .donate { grid-template-columns: 1fr; } }
+.follow { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center; margin: 22px 0 6px; font-weight: 800; }
+.social { display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 999px; border: var(--line); color: #fff; font-weight: 900; text-decoration: none; box-shadow: 0 4px 0 var(--ink); transition: transform .15s; }
+.social:hover { transform: translateY(-2px); }
+.social svg { width: 20px; height: 20px; }
+.social.fb { background: #1877F2; } .social.yt { background: #E62117; }
 .final { text-align: center; padding: 90px 0 110px; }
 .final .panel { padding: 46px 26px; max-width: 760px; margin: 0 auto; box-shadow: 0 12px 0 rgba(38,43,40,.15); }
 .final img.icon { width: 110px; height: 110px; border-radius: 26px; border: var(--line); margin: 0 auto 18px; animation: bob 3.5s ease-in-out infinite; }
@@ -707,6 +713,11 @@ footer a:hover { opacity: 1; text-decoration: underline; }
           <span class="store-btn"><small>Tải về trên</small>App Store</span>
         </a>
       </div>
+      <div class="follow">
+        <span>Theo dõi Cửu Chương Vui:</span>
+        <a class="social fb" href="https://www.facebook.com/cuuchuongvui" rel="me noopener" target="_blank"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13.5 22v-8h2.7l.4-3.2h-3.1V8.8c0-.9.3-1.5 1.6-1.5h1.7V4.4c-.3 0-1.3-.1-2.5-.1-2.5 0-4.1 1.5-4.1 4.2v2.3H7.4V14h2.8v8h3.3z"/></svg>Facebook</a>
+        <a class="social yt" href="https://www.youtube.com/@cuuchuongvui" rel="me noopener" target="_blank"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.7 15.1V8.9l5.8 3.1-5.8 3.1z"/></svg>YouTube</a>
+      </div>
       <dl class="facts">
         <div><dt>Giá</dt><dd>Miễn phí</dd></div>
         <div><dt>Thiết bị</dt><dd>iPhone, iPad (iOS 17+)</dd></div>
@@ -722,7 +733,7 @@ footer a:hover { opacity: 1; text-decoration: underline; }
 <footer>
   <div class="wrap">
     <span>© 2026 Trần Hoàng Gia · Cửu Chương Vui</span>
-    <span><a href="privacy.html">Quyền riêng tư</a><a href="support.html">Hỗ trợ</a><a href="#ung-ho">Ủng hộ</a><a href="bang-cuu-chuong.html">Bảng cửu chương</a><a href="meo-hoc-thuoc-bang-cuu-chuong.html">Mẹo học thuộc</a><a href="https://www.facebook.com/cuuchuongvui">Fanpage</a><a href="https://github.com/hoanggia87/BangCuuChuong">Mã nguồn</a></span>
+    <span><a href="privacy.html">Quyền riêng tư</a><a href="support.html">Hỗ trợ</a><a href="#ung-ho">Ủng hộ</a><a href="bang-cuu-chuong.html">Bảng cửu chương</a><a href="meo-hoc-thuoc-bang-cuu-chuong.html">Mẹo học thuộc</a><a href="https://www.facebook.com/cuuchuongvui">Facebook</a><a href="https://www.youtube.com/@cuuchuongvui">YouTube</a><a href="https://github.com/hoanggia87/BangCuuChuong">Mã nguồn</a></span>
   </div>
 </footer>
 

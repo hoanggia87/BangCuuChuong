@@ -32,4 +32,5 @@ Không tài khoản, không quảng cáo, không công cụ theo dõi. Tiến đ
 
 - Hỗ trợ và câu hỏi thường gặp: https://hoanggia87.github.io/BangCuuChuong/support.html
 - Fanpage (thử thách toán và mẹo mỗi ngày): https://www.facebook.com/cuuchuongvui
+- Kênh YouTube (video ngắn hướng dẫn dùng app): https://www.youtube.com/@cuuchuongvui
 - Mã nguồn: https://github.com/hoanggia87/BangCuuChuong
