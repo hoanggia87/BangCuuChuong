@@ -45,6 +45,15 @@ struct HomeView: View {
                         }
                     }
                     .padding(.top, 4)
+
+                    NavigationLink(value: Route.support) {
+                        Text("Ủng hộ tác giả")
+                            .font(.kid(15, .bold))
+                            .foregroundStyle(Theme.ink)
+                            .underline()
+                            .padding(.vertical, 6)
+                    }
+                    .simultaneousGesture(TapGesture().onEnded { SoundFX.shared.play(.tap) })
                 }
                 .padding(20)
                 .frame(maxWidth: 560)

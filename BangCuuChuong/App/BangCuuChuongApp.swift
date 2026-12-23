@@ -8,6 +8,7 @@ struct BangCuuChuongApp: App {
 
     init() {
         UserDefaults.standard.register(defaults: [Prefs.soundOn: true, Prefs.voiceOn: true])
+        TipJar.shared.start()
         #if DEBUG
         DemoLog.begin()
         #endif
@@ -32,6 +33,7 @@ enum Route: Hashable {
     case achievements
     case ranking
     case board(table: Int, weekly: Bool)
+    case support
 }
 
 struct RootView: View {
@@ -49,6 +51,7 @@ struct RootView: View {
                     case .achievements: AchievementsView()
                     case .ranking: RankingHubView()
                     case .board(let table, let weekly): RankingView(table: table, weekly: weekly)
+                    case .support: SupportView()
                     }
                 }
         }
@@ -67,6 +70,7 @@ struct RootView: View {
         if value == "learn" { path = [.learn] }
         if value == "achievements" { path = [.achievements] }
         if value == "practice" { path = [.practice(preset: nil)] }
+        if value == "support" { path = [.support] }
         if value == "ranking" {
             path = [.ranking]
             if let j = args.firstIndex(of: "-rankTable"), j + 1 < args.count, let n = Int(args[j + 1]) {

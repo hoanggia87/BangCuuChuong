@@ -1,0 +1,18 @@
+{
+  "identifier" : "6F2A9D3E",
+  "nonRenewingSubscriptions" : [],
+  "products" : [
+    { "displayPrice" : "22000", "familyShareable" : false, "internalID" : "6850952643",
+      "localizations" : [ { "description" : "Ủng hộ nhỏ để tác giả làm thêm app hay", "displayName" : "Ủng hộ: ly trà đá", "locale" : "vi" } ],
+      "productID" : "vn.hoanggia.bangcuuchuong.tip.small", "referenceName" : "Ủng hộ: ly trà đá", "type" : "Consumable" },
+    { "displayPrice" : "49000", "familyShareable" : false, "internalID" : "6850952912",
+      "localizations" : [ { "description" : "Ủng hộ để tác giả làm thêm app hay", "displayName" : "Ủng hộ: ly cà phê", "locale" : "vi" } ],
+      "productID" : "vn.hoanggia.bangcuuchuong.tip.medium", "referenceName" : "Ủng hộ: ly cà phê", "type" : "Consumable" },
+    { "displayPrice" : "99000", "familyShareable" : false, "internalID" : "6850952923",
+      "localizations" : [ { "description" : "Ủng hộ lớn để tác giả làm thêm app hay", "displayName" : "Ủng hộ: bữa trưa", "locale" : "vi" } ],
+      "productID" : "vn.hoanggia.bangcuuchuong.tip.large", "referenceName" : "Ủng hộ: bữa trưa", "type" : "Consumable" }
+  ],
+  "settings" : { "_locale" : "vi", "_storefront" : "VNM" },
+  "subscriptionGroups" : [],
+  "version" : { "major" : 4, "minor" : 0 }
+}

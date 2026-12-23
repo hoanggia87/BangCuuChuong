@@ -114,7 +114,7 @@
      "name": "Ứng dụng có miễn phí không?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "Có. Cửu Chương Vui miễn phí hoàn toàn, không quảng cáo, không mua trong ứng dụng và không cần tài khoản."
+      "text": "Có. Cửu Chương Vui miễn phí hoàn toàn: mọi tính năng đều miễn phí, không quảng cáo, không cần tài khoản. Ai muốn có thể ủng hộ tác giả một khoản nhỏ, hoàn toàn tự nguyện."
      }
     },
     {
@@ -395,6 +395,13 @@ nav .links a:hover { opacity: 1; text-decoration: underline; text-underline-offs
 .faq details p { color: var(--soft); line-height: 1.65; margin: 12px 0 2px; }
 
 /* ---------- Kêu gọi tải ---------- */
+.donate { display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 380px); gap: 28px; justify-content: center; align-items: center; margin-top: 34px; }
+.donate img { width: 100%; height: auto; border-radius: 28px; border: var(--line); box-shadow: 0 10px 0 rgba(38,43,40,.18); }
+.donate .panel { padding: 26px; text-align: left; }
+.donate h4 { margin: 0 0 6px; font-size: 20px; }
+.donate h4 + p { margin-top: 0; }
+.donate p + h4 { margin-top: 22px; }
+@media (max-width: 760px) { .donate { grid-template-columns: 1fr; } }
 .final { text-align: center; padding: 90px 0 110px; }
 .final .panel { padding: 46px 26px; max-width: 760px; margin: 0 auto; box-shadow: 0 12px 0 rgba(38,43,40,.15); }
 .final img.icon { width: 110px; height: 110px; border-radius: 26px; border: var(--line); margin: 0 auto 18px; animation: bob 3.5s ease-in-out infinite; }
@@ -607,7 +614,7 @@ footer a:hover { opacity: 1; text-decoration: underline; }
     <p class="lead reveal d1">Không có gì làm phiền việc học.</p>
     <div class="trust">
       <div class="panel reveal"><svg viewBox="0 0 54 54"><circle cx="27" cy="27" r="24" fill="#2F8F68" stroke="#262B28" stroke-width="2.5"/><path d="M16 28 l8 8 l15 -17" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><h4>Không quảng cáo</h4><p>Không có quảng cáo nào chen vào giữa giờ học.</p></div>
-      <div class="panel reveal d1"><svg viewBox="0 0 54 54"><circle cx="27" cy="27" r="24" fill="#2F8F68" stroke="#262B28" stroke-width="2.5"/><path d="M16 28 l8 8 l15 -17" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><h4>Miễn phí hoàn toàn</h4><p>Không mua trong ứng dụng, không gói trả phí.</p></div>
+      <div class="panel reveal d1"><svg viewBox="0 0 54 54"><circle cx="27" cy="27" r="24" fill="#2F8F68" stroke="#262B28" stroke-width="2.5"/><path d="M16 28 l8 8 l15 -17" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><h4>Miễn phí hoàn toàn</h4><p>Mọi tính năng đều miễn phí, không gói trả phí. Ủng hộ tác giả là tự nguyện.</p></div>
       <div class="panel reveal d2"><svg viewBox="0 0 54 54"><circle cx="27" cy="27" r="24" fill="#2F8F68" stroke="#262B28" stroke-width="2.5"/><path d="M16 28 l8 8 l15 -17" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><h4>Không cần mạng</h4><p>Dùng được mọi lúc, kể cả trên xe hay khi đi xa.</p></div>
       <div class="panel reveal d3"><svg viewBox="0 0 54 54"><circle cx="27" cy="27" r="24" fill="#2F8F68" stroke="#262B28" stroke-width="2.5"/><path d="M16 28 l8 8 l15 -17" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><h4>Không thu thập dữ liệu</h4><p>Không tài khoản; tiến độ lưu trên máy và iCloud của bạn. <a href="privacy.html">Xem chi tiết</a>.</p></div>
     </div>
@@ -621,13 +628,33 @@ footer a:hover { opacity: 1; text-decoration: underline; }
     <h2 class="title section-title reveal">Câu hỏi thường gặp</h2>
     <div class="faq">
       <details class="panel reveal"><summary>Cửu Chương Vui là gì?</summary><p>Cửu Chương Vui là ứng dụng miễn phí trên iPhone và iPad giúp học sinh tiểu học học thuộc bảng cửu chương (bảng nhân từ 1 đến 9): học từng bảng có giọng đọc tiếng Việt và hình minh hoạ, luyện tập mỗi lần một phép tính, theo dõi thành tích 90 phép tính.</p></details>
-      <details class="panel reveal"><summary>Ứng dụng có miễn phí không?</summary><p>Có. Cửu Chương Vui miễn phí hoàn toàn, không quảng cáo, không mua trong ứng dụng và không cần tài khoản.</p></details>
+      <details class="panel reveal"><summary>Ứng dụng có miễn phí không?</summary><p>Có. Cửu Chương Vui miễn phí hoàn toàn: mọi tính năng đều miễn phí, không quảng cáo, không cần tài khoản. Ai muốn có thể ủng hộ tác giả một khoản nhỏ, hoàn toàn tự nguyện.</p></details>
       <details class="panel reveal"><summary>Ứng dụng dành cho lứa tuổi nào?</summary><p>Phù hợp học sinh lớp 2–3 đang học bảng nhân, và lớp 4–5 muốn ôn lại cho nhanh, chắc.</p></details>
       <details class="panel reveal"><summary>Có cần tạo tài khoản hay kết nối mạng không?</summary><p>Không. Mở ứng dụng là dùng được ngay, kể cả khi không có mạng. Tiến độ học lưu trên chính thiết bị.</p></details>
       <details class="panel reveal"><summary>Tiến độ có đồng bộ giữa iPhone và iPad không?</summary><p>Có. Tiến độ tự đồng bộ qua iCloud giữa các máy đăng nhập cùng Apple ID, không cần tạo tài khoản. Không đăng nhập iCloud thì vẫn lưu trên máy như bình thường.</p></details>
       <details class="panel reveal"><summary>Chế độ "Nói đáp án" hoạt động thế nào?</summary><p>Phụ huynh bật trong mục Luyện tập. Lần đầu máy hỏi quyền micro. Ứng dụng dùng nhận dạng giọng nói tiếng Việt của iOS và chỉ lấy con số để chấm, không ghi âm, không lưu lại.</p></details>
       <details class="panel reveal"><summary>Ứng dụng chạy trên máy nào?</summary><p>iPhone và iPad chạy iOS 17 trở lên. Tải miễn phí trên <a href="https://apps.apple.com/vn/app/id6849432709">App Store</a>.</p></details>
+      <details class="panel reveal"><summary>Làm sao để ủng hộ tác giả?</summary><p>Hoàn toàn tự nguyện: quét <a href="#ung-ho">mã VietQR</a> bằng app ngân hàng, hoặc từ bản 1.2 vào Trang chủ → Ủng hộ tác giả trong app. Ủng hộ không mở khoá thêm gì, mọi tính năng vẫn miễn phí.</p></details>
       <details class="panel reveal"><summary>Muốn góp ý hoặc báo lỗi thì liên hệ ở đâu?</summary><p>Gửi email về <a href="mailto:tranhoanggia1987@gmail.com">tranhoanggia1987@gmail.com</a> hoặc xem trang <a href="support.html">Hỗ trợ</a>.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ỦNG HỘ ================= -->
+<section id="ung-ho">
+  <div class="wrap">
+    <h2 class="title section-title reveal">Ủng hộ tác giả</h2>
+    <p class="lead reveal d1">Cửu Chương Vui miễn phí và không có quảng cáo. Nếu app giúp ích cho con, ba mẹ có thể mời tác giả một ly cà phê để có thêm động lực làm thêm nhiều app học tập hữu ích. Hoàn toàn tự nguyện.</p>
+    <div class="donate reveal d2">
+      <img src="ung-ho/qr.png" width="540" height="675" loading="lazy" alt="Mã VietQR ủng hộ tác giả: Vietcombank 0371000404348, TRAN HOANG GIA, nội dung UNG HO CUU CHUONG VUI">
+      <div class="panel">
+        <h4>Chuyển khoản bằng VietQR</h4>
+        <p>Mở app ngân hàng bất kỳ, chọn quét mã QR. Nội dung chuyển khoản đã điền sẵn.</p>
+        <p><b>Vietcombank</b> · <b>0371000404348</b><br>TRAN HOANG GIA</p>
+        <p><a class="btn small plain" href="ung-ho/qr.png" download="ung-ho-cuu-chuong-vui.png">Tải ảnh mã QR</a></p>
+        <h4>Ủng hộ ngay trong app</h4>
+        <p>Từ bản 1.2: Trang chủ → <b>Ủng hộ tác giả</b>, thanh toán qua App Store.</p>
+      </div>
     </div>
   </div>
 </section>
@@ -660,7 +687,7 @@ footer a:hover { opacity: 1; text-decoration: underline; }
 <footer>
   <div class="wrap">
     <span>© 2026 Trần Hoàng Gia · Cửu Chương Vui</span>
-    <span><a href="privacy.html">Quyền riêng tư</a><a href="support.html">Hỗ trợ</a><a href="https://github.com/hoanggia87/BangCuuChuong">Mã nguồn</a></span>
+    <span><a href="privacy.html">Quyền riêng tư</a><a href="support.html">Hỗ trợ</a><a href="#ung-ho">Ủng hộ</a><a href="https://github.com/hoanggia87/BangCuuChuong">Mã nguồn</a></span>
   </div>
 </footer>
 

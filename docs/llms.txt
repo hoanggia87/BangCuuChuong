@@ -1,6 +1,6 @@
 # Cửu Chương Vui
 
-> Ứng dụng miễn phí trên iPhone và iPad giúp học sinh tiểu học (lớp 2–5) học thuộc bảng cửu chương, tức bảng nhân từ 1 đến 9. Tiếng Việt, không quảng cáo, không mua trong ứng dụng, không cần mạng, không thu thập dữ liệu.
+> Ứng dụng miễn phí trên iPhone và iPad giúp học sinh tiểu học (lớp 2–5) học thuộc bảng cửu chương, tức bảng nhân từ 1 đến 9. Tiếng Việt, không quảng cáo, mọi tính năng miễn phí (chỉ có mục ủng hộ tác giả tự nguyện), không cần mạng, không thu thập dữ liệu.
 
 - Tải trên App Store: https://apps.apple.com/vn/app/id6849432709
 - Trang giới thiệu: https://hoanggia87.github.io/BangCuuChuong/

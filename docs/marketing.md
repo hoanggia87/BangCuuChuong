@@ -63,7 +63,8 @@ THÀNH TÍCH
 • Tự đồng bộ tiến độ giữa iPhone và iPad qua iCloud, không cần tạo tài khoản
 
 AN TÂM SỬ DỤNG
-• Miễn phí, không quảng cáo, không mua trong ứng dụng
+• Mọi tính năng miễn phí, không quảng cáo, không gói trả phí
+• Có mục "Ủng hộ tác giả" tự nguyện cho ai muốn khích lệ người làm app
 • Không cần tài khoản, không cần mạng
 • Không thu thập dữ liệu; tiến độ chỉ lưu trên máy và iCloud của bạn
 ```
@@ -90,7 +91,7 @@ HOW TO TEST
 5. "Thành tích" (Achievements) shows progress for all 90 facts.
 
 KEY FACTS
-• No account, no sign-in, no in-app purchases, no ads
+• No account, no sign-in, no ads; every feature is free. The only in-app purchases are optional tips ("Ủng hộ tác giả", Home screen, behind a grown-up check) that unlock nothing
 • No analytics or third-party SDKs, no external links
 • No data collection; progress is stored on the device and synced via the user's own iCloud (Apple ID on the device) — the developer cannot access it
 • Works fully offline

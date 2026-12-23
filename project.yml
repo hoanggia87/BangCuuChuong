@@ -8,7 +8,7 @@ options:
 settings:
   base:
     SWIFT_VERSION: "6.0"
-    MARKETING_VERSION: "1.1.0"
+    MARKETING_VERSION: "1.2.0"
     CURRENT_PROJECT_VERSION: "1"
     DEVELOPMENT_TEAM: R552MAJWNT
     CODE_SIGN_STYLE: Automatic
@@ -69,6 +69,8 @@ schemes:
     build:
       targets:
         BangCuuChuong: all
+    run:
+      storeKitConfiguration: BangCuuChuong.storekit   # thử mua "Ủng hộ tác giả" khi chạy từ Xcode, không mất tiền thật
     test:
       targets:
         - BangCuuChuongTests
