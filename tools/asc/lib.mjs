@@ -17,7 +17,7 @@ export async function api(method, path, body) {
     body: body ? JSON.stringify(body) : undefined });
   const text = await res.text();
   const json = text ? JSON.parse(text) : {};
-  if (!res.ok) throw new Error(`${method} ${path} → ${res.status}: ${JSON.stringify(json.errors?.map(e => e.detail || e.title))}`);
+  if (!res.ok) throw new Error(`${method} ${path} → ${res.status}: ${JSON.stringify(json.errors?.map(e => [e.detail || e.title, e.meta?.associatedErrors].filter(Boolean)))}`);
   return json;
 }
 export const APP = '6849432709';

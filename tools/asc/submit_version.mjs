@@ -71,8 +71,16 @@ step(`Hồ sơ: phiên bản app + ${added}/${leaderboardVersions.length} bảng
 // 3b. Gói mua hàng trong ứng dụng (ủng hộ tác giả) chưa duyệt: nộp kèm phiên bản này
 const iaps = (await api('GET', `/v1/apps/${APP}/inAppPurchasesV2?limit=50`)).data.filter(x => x.attributes.state === 'READY_TO_SUBMIT');
 for (const x of iaps) {
-  await api('POST', '/v1/inAppPurchaseSubmissions', { data: { type: 'inAppPurchaseSubmissions',
-    relationships: { inAppPurchaseV2: { data: { type: 'inAppPurchases', id: x.id } } } } });
+  try {
+    await api('POST', '/v1/inAppPurchaseSubmissions', { data: { type: 'inAppPurchaseSubmissions',
+      relationships: { inAppPurchaseV2: { data: { type: 'inAppPurchases', id: x.id } } } } });
+  } catch (e) {
+    if (!String(e.message).includes('FIRST_CONSUMABLE_MUST_BE_SUBMITTED_ON_VERSION')) throw e;
+    // API không gắn được gói đầu tiên: phải chọn trên web, rồi nộp ở đó
+    console.log(`Chưa nộp. Gói mua hàng đầu tiên của app phải chọn trên web: App Store Connect → phiên bản ${ver.attributes.versionString}` +
+      ' → mục "Mua hàng trong ứng dụng và gói đăng ký" → chọn các gói → Lưu → "Thêm để xem xét" / "Gửi để xem xét".');
+    process.exit(1);
+  }
 }
 step(`Gói mua hàng trong ứng dụng nộp kèm: ${iaps.length}`);
 
