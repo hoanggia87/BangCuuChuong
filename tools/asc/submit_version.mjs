@@ -75,7 +75,7 @@ for (const x of iaps) {
     await api('POST', '/v1/inAppPurchaseSubmissions', { data: { type: 'inAppPurchaseSubmissions',
       relationships: { inAppPurchaseV2: { data: { type: 'inAppPurchases', id: x.id } } } } });
   } catch (e) {
-    if (!String(e.message).includes('FIRST_CONSUMABLE_MUST_BE_SUBMITTED_ON_VERSION')) throw e;
+    if (!/FIRST_CONSUMABLE_MUST_BE_SUBMITTED_ON_VERSION|has no pending version for submission/.test(String(e.message))) throw e;
     // API không gắn được gói đầu tiên: phải chọn trên web, rồi nộp ở đó
     console.log(`Chưa nộp. Gói mua hàng đầu tiên của app phải chọn trên web: App Store Connect → phiên bản ${ver.attributes.versionString}` +
       ' → mục "Mua hàng trong ứng dụng và gói đăng ký" → chọn các gói → Lưu → "Thêm để xem xét" / "Gửi để xem xét".');
