@@ -1,0 +1,46 @@
+name: Thử thách toán lên fanpage   # 4 bài mỗi ngày, ảnh vẽ bằng tools/fb/challenge.py
+
+on:
+  schedule:
+    - cron: '30 0 * * *'    # 07:30 giờ Việt Nam
+    - cron: '0 5 * * *'     # 12:00
+    - cron: '0 10 * * *'    # 17:00
+    - cron: '30 14 * * *'   # 21:30
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Chỉ xem trước, không đăng'
+        type: boolean
+        default: true
+      slot:
+        description: 'Buổi: 0 sáng, 1 trưa, 2 chiều, 3 tối (để trống = theo giờ hiện tại)'
+        required: false
+      force:
+        description: 'Đăng kể cả trước ngày bắt đầu'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fanpage-challenge
+  cancel-in-progress: false
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pillow requests
+      - name: Đăng thử thách đến giờ
+        env:
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+          DRY_RUN: ${{ inputs.dry_run || 'false' }}
+          SLOT: ${{ inputs.slot }}
+          FORCE: ${{ inputs.force || 'false' }}
+        run: python3 tools/fb/post_challenge.py
