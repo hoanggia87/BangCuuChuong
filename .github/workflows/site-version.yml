@@ -1,0 +1,28 @@
+name: Cập nhật số phiên bản trên trang web   # theo bản đang bán trên App Store
+
+on:
+  schedule:
+    - cron: '0 1 * * *'   # 01:00 UTC = 08:00 giờ Việt Nam
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: site-version
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Lấy phiên bản từ App Store và sửa docs/
+        run: python3 tools/site_version.py
+      - name: Commit nếu có thay đổi
+        run: |
+          if git diff --quiet; then echo "Không có gì thay đổi."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Trang web: cập nhật số phiên bản theo App Store"
+          git push
