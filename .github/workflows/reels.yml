@@ -9,6 +9,10 @@ on:
         description: 'Chỉ xem trước nội dung, không tải lên'
         type: boolean
         default: true
+      check:
+        description: 'Chỉ kiểm tra trạng thái các Reels đã hẹn giờ'
+        type: boolean
+        default: false
       today:
         description: 'Chế độ hằng ngày: chỉ đăng video có ngày đăng là hôm nay'
         type: boolean
@@ -38,5 +42,6 @@ jobs:
           FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
           DRY_RUN: ${{ inputs.dry_run || 'false' }}
           ONLY: ${{ inputs.only }}
+          CHECK: ${{ inputs.check || 'false' }}
           TODAY: ${{ github.event_name == 'schedule' || inputs.today }}
         run: node tools/fb/schedule_reels.mjs

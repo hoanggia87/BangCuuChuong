@@ -36,6 +36,18 @@ async function graph(path, params) {
 
 if (!dryRun && !(pageId && token)) throw new Error('Thiếu FB_PAGE_ID / FB_PAGE_TOKEN.');
 
+// --check: chỉ đọc trạng thái các video đã hẹn giờ (không tải, không đăng gì)
+if (args.includes('--check') || process.env.CHECK === 'true') {
+  for (const r of plan.filter(x => x.fb_video_id)) {
+    const q = new URLSearchParams({ fields: 'status,published,scheduled_publish_time,permalink_url', access_token: token });
+    const v = await (await fetch(`${GRAPH}/${r.fb_video_id}?${q}`)).json();
+    const when = v.scheduled_publish_time ? new Date(v.scheduled_publish_time * 1000).toISOString() : '-';
+    console.log(`${r.video} ${r.at.slice(0, 10)}: ${v.error ? 'LỖI ' + v.error.message
+      : `video=${v.status?.video_status} đăng=${v.published} hẹn=${when} ${v.published ? v.permalink_url ?? '' : ''}`}`);
+  }
+  process.exit(0);
+}
+
 /** Tiêu đề (dòng đầu mô tả) của các Reels đã đăng gần đây trên fanpage. */
 async function postedTitles() {
   const q = new URLSearchParams({ fields: 'description', limit: '50', access_token: token });
