@@ -1,5 +1,5 @@
 // Nộp phiên bản đang soạn cho Apple duyệt: chờ build xử lý xong, gắn build, bật Game Center cho phiên bản,
-// đưa phiên bản app + các bảng xếp hạng chưa duyệt vào hồ sơ, rồi nộp.
+// đưa phiên bản app + các bảng xếp hạng và gói mua hàng trong ứng dụng chưa duyệt vào hồ sơ, rồi nộp.
 // Chạy: node tools/asc/submit_version.mjs <build number>      ví dụ: node tools/asc/submit_version.mjs 202612221132
 import { api, APP } from './lib.mjs';
 
@@ -67,6 +67,14 @@ await addItem('appStoreVersion', 'appStoreVersions', ver.id);
 let added = 0;
 for (const v of leaderboardVersions) if (await addItem('gameCenterLeaderboardVersion', 'gameCenterLeaderboardVersions', v.id)) added++;
 step(`Hồ sơ: phiên bản app + ${added}/${leaderboardVersions.length} bảng xếp hạng`);
+
+// 3b. Gói mua hàng trong ứng dụng (ủng hộ tác giả) chưa duyệt: nộp kèm phiên bản này
+const iaps = (await api('GET', `/v1/apps/${APP}/inAppPurchasesV2?limit=50`)).data.filter(x => x.attributes.state === 'READY_TO_SUBMIT');
+for (const x of iaps) {
+  await api('POST', '/v1/inAppPurchaseSubmissions', { data: { type: 'inAppPurchaseSubmissions',
+    relationships: { inAppPurchaseV2: { data: { type: 'inAppPurchases', id: x.id } } } } });
+}
+step(`Gói mua hàng trong ứng dụng nộp kèm: ${iaps.length}`);
 
 // 4. Nộp
 const done = await api('PATCH', `/v1/reviewSubmissions/${sub.id}`, { data: { type: 'reviewSubmissions', id: sub.id, attributes: { submitted: true } } });
