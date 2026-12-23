@@ -9,6 +9,10 @@ on:
         description: 'Chỉ xem trước nội dung, không tải lên'
         type: boolean
         default: true
+      update_desc:
+        description: 'Viết lại mô tả các Reels đã hẹn giờ theo social/reels.json + cta.json'
+        type: boolean
+        default: false
       check:
         description: 'Chỉ kiểm tra trạng thái các Reels đã hẹn giờ'
         type: boolean
@@ -43,5 +47,6 @@ jobs:
           DRY_RUN: ${{ inputs.dry_run || 'false' }}
           ONLY: ${{ inputs.only }}
           CHECK: ${{ inputs.check || 'false' }}
+          UPDATE_DESC: ${{ inputs.update_desc || 'false' }}
           TODAY: ${{ github.event_name == 'schedule' || inputs.today }}
         run: node tools/fb/schedule_reels.mjs

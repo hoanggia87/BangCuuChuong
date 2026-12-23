@@ -1,6 +1,7 @@
 """Thử thách toán nhỏ cho fanpage: sinh đề (cố định theo số thứ tự), tính đáp án, vẽ ảnh 1080×1080 theo phong cách app.
 Mỗi ngày 4 bài (sáng, trưa, chiều, tối). Bài số N luôn ra đúng một đề, nên bài sau công bố được đáp án bài trước.
 Xem thử: python3 tools/fb/challenge.py 1 2 3 4   (ảnh ghi vào /tmp hoặc thư mục cho bởi CHALLENGE_OUT)"""
+import json
 import os
 import random
 import sys
@@ -89,6 +90,18 @@ def problem(n: int) -> dict:
 
 # ---------------------------------------------------------------- lời đăng
 
+CTA = json.load(open(os.path.join(ROOT, 'social', 'cta.json'), encoding='utf-8'))
+SLOT_TIMES = ['7:30 sáng', '12:00 trưa', '17:00 chiều', '21:30 tối']
+
+
+def follow_line(n: int) -> str:
+    """Lời mời theo dõi trang: xen kẽ giữa nhắc giờ thử thách kế tiếp và các câu chung."""
+    if n % 2:
+        nxt = SLOT_TIMES[n % 4]   # bài n ở buổi (n-1)%4, bài kế ở buổi n%4
+        return f'Bấm Theo dõi Cửu Chương Vui để không bỏ lỡ thử thách tiếp theo lúc {nxt}!'
+    return CTA[(n // 2) % len(CTA)]
+
+
 HOOKS = [
     'Bạn ra bao nhiêu? Bình luận đáp án nhé!',
     'Thử tính nhanh trong 5 giây, rồi bình luận đáp án!',
@@ -107,7 +120,8 @@ def caption(n: int) -> str:
         lines += ['', f'Đáp án thử thách #{n - 1}: {prev["text"].replace(" = ?", "")} '
                       f'{"= " + str(prev["answer"]) if prev["kind"] != "missing" else "→ ? = " + str(prev["answer"])}',
                   prev['why']]
-    lines += ['', f'Luyện bảng cửu chương miễn phí với app Cửu Chương Vui (iPhone, iPad): {STORE}',
+    lines += ['', follow_line(n),
+              f'Luyện bảng cửu chương miễn phí với app Cửu Chương Vui (iPhone, iPad): {STORE}',
               '', '#ThửTháchToán #BảngCửuChương #CửuChươngVui #HọcToán']
     return '\n'.join(lines)
 

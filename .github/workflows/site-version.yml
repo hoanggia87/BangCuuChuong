@@ -1,9 +1,14 @@
-name: Cập nhật số phiên bản trên trang web   # theo bản đang bán trên App Store
+name: Phiên bản mới: cập nhật web + thông báo fanpage   # theo bản đang bán trên App Store
 
 on:
   schedule:
     - cron: '0 1 * * *'   # 01:00 UTC = 08:00 giờ Việt Nam
   workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Chỉ xem trước bài thông báo, không đăng'
+        type: boolean
+        default: true
 
 permissions:
   contents: write
@@ -17,6 +22,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Thông báo phiên bản mới lên fanpage (nếu có)
+        continue-on-error: true   # lỗi Facebook không chặn việc cập nhật trang web
+        env:
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+          DRY_RUN: ${{ inputs.dry_run || 'false' }}
+        run: node tools/fb/post_release.mjs
       - name: Lấy phiên bản từ App Store và sửa docs/
         run: python3 tools/site_version.py
       - name: Commit nếu có thay đổi

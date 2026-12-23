@@ -17,6 +17,7 @@ const STORE = 'https://apps.apple.com/vn/app/id6849432709';
 const GRAPH = `https://graph.facebook.com/${process.env.FB_GRAPH_VERSION || 'v23.0'}`;
 const HASHTAGS = '#CửuChươngVui #BảngCửuChương #HọcToán #ToánLớp2 #ToánLớp3';
 const LABEL = { tip: 'Mẹo nhớ', feature: 'Tính năng' };
+const CTA = JSON.parse(readFileSync(new URL('social/cta.json', root), 'utf8'));
 
 /** Lịch đăng: [{ kind: 'tip' | 'feature', item }] */
 export function buildSchedule(tipList = tips, featureList = features, tipsPerFeature = 3) {
@@ -63,6 +64,8 @@ export function caption({ kind, item }) {
     kind === 'tip' ? 'Lưu lại để ôn cùng con mỗi ngày nhé!' : 'Thử ngay tính năng này trong app, hoàn toàn miễn phí.',
     `Tải Cửu Chương Vui cho iPhone, iPad: ${STORE}`,
     `Chơi thử trên web: ${SITE}#thu-ngay`,
+    '',
+    CTA[(item.id + (kind === 'tip' ? 0 : 2)) % CTA.length],
     '',
     HASHTAGS,
   );

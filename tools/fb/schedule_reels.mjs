@@ -24,8 +24,10 @@ const today = args.includes('--today') || process.env.TODAY === 'true';
 const { FB_PAGE_ID: pageId, FB_PAGE_TOKEN: token } = process.env;
 const vnDay = d => new Date(d).toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' });
 
+const CTA = JSON.parse(readFileSync(new URL('social/cta.json', root), 'utf8'));
 export const description = r =>
-  [r.title, '', r.description, '', `Tải Cửu Chương Vui miễn phí cho iPhone, iPad: ${STORE}`, '', HASHTAGS].join('\n');
+  [r.title, '', r.description, '', `Tải Cửu Chương Vui miễn phí cho iPhone, iPad: ${STORE}`, '',
+   CTA[Number(r.video.slice(1)) % CTA.length], '', HASHTAGS].join('\n');
 
 async function graph(path, params) {
   const res = await fetch(`${GRAPH}${path}`, { method: 'POST', body: new URLSearchParams({ ...params, access_token: token }) });
@@ -35,6 +37,18 @@ async function graph(path, params) {
 }
 
 if (!dryRun && !(pageId && token)) throw new Error('Thiếu FB_PAGE_ID / FB_PAGE_TOKEN.');
+
+// --update-desc: viết lại mô tả các Reels đã hẹn giờ (chưa đăng) theo nội dung hiện tại trong lịch
+if (args.includes('--update-desc') || process.env.UPDATE_DESC === 'true') {
+  for (const r of plan.filter(x => x.fb_video_id && new Date(x.at) > new Date())) {
+    if (dryRun) { console.log(`${r.video}: (chạy thử) ${description(r).split('\n').slice(-3, -2)}`); continue; }
+    const res = await fetch(`${GRAPH}/${r.fb_video_id}`, { method: 'POST',
+      body: new URLSearchParams({ description: description(r), access_token: token }) });
+    const j = await res.json();
+    console.log(`${r.video}: ${j.error ? 'LỖI ' + j.error.message : 'đã cập nhật mô tả'}`);
+  }
+  process.exit(0);
+}
 
 // --check: chỉ đọc trạng thái các video đã hẹn giờ (không tải, không đăng gì)
 if (args.includes('--check') || process.env.CHECK === 'true') {
