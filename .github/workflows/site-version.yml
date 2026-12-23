@@ -1,4 +1,4 @@
-name: Phiên bản mới: cập nhật web + thông báo fanpage   # theo bản đang bán trên App Store
+name: "Phiên bản mới: cập nhật web + thông báo fanpage"   # theo bản đang bán trên App Store
 
 on:
   schedule:
