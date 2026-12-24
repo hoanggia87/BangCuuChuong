@@ -5,7 +5,7 @@
 - Tải trên App Store: https://apps.apple.com/vn/app/id6849432709
 - Trang giới thiệu: https://hoanggia87.github.io/BangCuuChuong/
 - Nhà phát triển: Trần Hoàng Gia · Liên hệ: tranhoanggia1987@gmail.com
-- Thiết bị: iPhone, iPad chạy iOS 17 trở lên · Phiên bản 1.1.0 · Danh mục: Giáo dục · Giá: miễn phí
+- Thiết bị: iPhone, iPad chạy iOS 17 trở lên · Phiên bản 1.2.0 · Danh mục: Giáo dục · Giá: miễn phí
 
 ## Tính năng
 
