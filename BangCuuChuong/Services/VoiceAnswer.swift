@@ -4,13 +4,22 @@ import Observation
 import Speech
 
 /// Đọc số từ câu nói tiếng Việt: "chín" → 9, "hai mươi bốn" → 24, "mười lăm" → 15,
-/// "bốn lăm" → 45, "một trăm" → 100, hoặc chữ số "24". Lấy số cuối cùng người học nói,
+/// "bốn lăm" → 45, "băm sáu" → 36, "một trăm" → 100, hoặc chữ số "24". Lấy số cuối cùng người học nói,
 /// nên "ba nhân ba bằng chín" → 9.
+/// Chịu được cách iOS ghi lại lời nói: "3 mươi 6", "30 6", "3 6", "ba mười sáu" (nhầm dấu mươi/mười),
+/// "bà mươi sau" (nhầm dấu: chỉ chấp nhận khi đứng trong một con số).
 enum VietnameseNumber {
     private static let units: [String: Int] = [
         "một": 1, "mốt": 1, "hai": 2, "ba": 3, "bốn": 4, "tư": 4,
         "năm": 5, "lăm": 5, "nhăm": 5, "sáu": 6, "bảy": 7, "bẩy": 7, "tám": 8, "chín": 9,
     ]
+    /// Cùng các chữ số trên nhưng bỏ dấu (iOS hay nhầm dấu: "bà", "sau", "nam", "tam"…).
+    private static let looseUnits: [String: Int] = [
+        "mot": 1, "hai": 2, "ba": 3, "bon": 4, "tu": 4, "nam": 5, "lam": 5, "nham": 5,
+        "sau": 6, "bay": 7, "tam": 8, "chin": 9,
+    ]
+    /// Nói tắt hàng chục: "hăm tư" = 24, "băm sáu" = 36.
+    private static let shortTens: [String: Int] = ["hăm": 20, "băm": 30]
 
     private enum Last { case none, unit, ten, tens, hundred, linh, done }
 
@@ -42,10 +51,16 @@ enum VietnameseNumber {
         return last.value >= 11 && last.value % 10 != 0
     }
 
+    /// Bỏ dấu tiếng Việt: "mươi"/"mười" → "muoi", "sáu" → "sau".
+    private static func plain(_ s: String) -> String {
+        s.folding(options: .diacriticInsensitive, locale: Locale(identifier: "vi")).replacingOccurrences(of: "đ", with: "d")
+    }
+
     static func spans(in text: String) -> (tokens: [String], spans: [Span]) {
         let tokens = text.precomposedStringWithCanonicalMapping.lowercased()
             .components(separatedBy: CharacterSet.alphanumerics.inverted)
             .filter { !$0.isEmpty }
+        let plains = tokens.map(plain)
         var out: [Span] = []
         var current: Int?
         var start = 0
@@ -63,49 +78,56 @@ enum VietnameseNumber {
             start = i
             end = i
         }
+        /// Chữ số 1–9 đứng ở vị trí i (đúng dấu, chữ số, hoặc sai dấu khi đứng trong một con số).
+        func unit(at i: Int, inNumber: Bool) -> Int? {
+            if let u = units[tokens[i]] { return u }
+            if let d = Int(tokens[i]), (1...9).contains(d), tokens[i].count == 1 { return d }
+            guard let u = looseUnits[plains[i]] else { return nil }
+            let tensFollow = i + 1 < tokens.count && plains[i + 1] == "muoi"
+            return inNumber || tensFollow ? u : nil
+        }
+        var addsToTens: Bool { [.ten, .tens, .hundred, .linh].contains(last) && current != nil }
 
         for (i, token) in tokens.enumerated() {
-            if let digits = Int(token) {
-                if (1...9).contains(digits), let c = current, last == .ten || last == .tens {
-                    current = c + digits          // "mười 8" = 18, "20 4" = 24
-                    end = i
-                    last = .done
-                } else {
-                    begin(digits, at: i)
-                    if digits == 10 {
-                        last = .ten
-                    } else if digits % 10 == 0, (20...90).contains(digits) {
-                        last = .tens
-                    } else {
-                        flush()
-                    }
-                }
-            } else if let unit = units[token] {
-                if let c = current, [.ten, .tens, .hundred, .linh].contains(last) {
-                    current = c + unit
+            if let u = unit(at: i, inNumber: addsToTens || last == .unit) {
+                if let c = current, addsToTens {
+                    current = c + u                  // "hai mươi tư", "mười 8", "30 6"
                     end = i
                     last = .done
                 } else if let c = current, last == .unit, (2...9).contains(c) {
-                    current = c * 10 + unit          // nói tắt: "hai tư" = 24
+                    current = c * 10 + u             // nói tắt: "hai tư" = 24, "3 6" = 36
                     end = i
                     last = .done
                 } else {
-                    begin(unit, at: i)
+                    begin(u, at: i)
                     last = .unit
                 }
-            } else if token == "mười" {
-                if let c = current, last == .hundred || last == .linh {
-                    current = c + 10
-                    end = i
+            } else if let digits = Int(token) {
+                begin(digits, at: i)
+                if digits == 10 {
+                    last = .ten
+                } else if digits % 10 == 0, (20...90).contains(digits) {
+                    last = .tens
                 } else {
-                    begin(10, at: i)
+                    flush()
                 }
-                last = .ten
-            } else if token == "mươi" {
-                if let c = current, last == .unit {
-                    current = c * 10
+            } else if let tens = shortTens[token] {
+                begin(tens, at: i)
+                last = .tens
+            } else if plains[i] == "muoi" {
+                if let c = current, last == .unit, (2...9).contains(c) {
+                    current = c * 10                 // "ba mươi", cả khi iOS ghi nhầm thành "ba mười"
                     end = i
                     last = .tens
+                } else if token == "mươi" {
+                    continue                         // "mươi" đứng một mình: bỏ qua
+                } else if let c = current, last == .hundred || last == .linh {
+                    current = c + 10
+                    end = i
+                    last = .ten
+                } else {
+                    begin(10, at: i)
+                    last = .ten
                 }
             } else if token == "trăm" {
                 if let c = current, last == .unit {
@@ -121,6 +143,18 @@ enum VietnameseNumber {
         }
         flush()
         return (tokens, out)
+    }
+
+    /// Cách đọc bằng chữ của số 1–100 (để gợi ý cho bộ nhận dạng giọng nói).
+    static func words(_ n: Int) -> String {
+        let d = ["không", "một", "hai", "ba", "bốn", "năm", "sáu", "bảy", "tám", "chín"]
+        if n < 10 { return d[n] }
+        if n == 100 { return "một trăm" }
+        let tens = n / 10, unit = n % 10
+        let head = tens == 1 ? "mười" : "\(d[tens]) mươi"
+        if unit == 0 { return head }
+        let tail = unit == 1 && tens > 1 ? "mốt" : unit == 4 && tens > 1 ? "tư" : unit == 5 ? "lăm" : d[unit]
+        return "\(head) \(tail)"
     }
 }
 
@@ -211,7 +245,7 @@ final class VoiceAnswer {
         }
         let request = SFSpeechAudioBufferRecognitionRequest()
         request.shouldReportPartialResults = true
-        request.contextualStrings = (1...100).map(String.init)
+        request.contextualStrings = (1...100).map(String.init) + (1...100).map(VietnameseNumber.words)
         if recognizer.supportsOnDeviceRecognition { request.requiresOnDeviceRecognition = true }
 
         box.set(request)

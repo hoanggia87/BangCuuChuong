@@ -251,6 +251,17 @@ struct VietnameseNumberTests {
     @Test func noNumber() {
         #expect(VietnameseNumber.lastNumber(in: "con không biết") == nil)
         #expect(VietnameseNumber.lastNumber(in: "") == nil)
+        // Chữ sai dấu đứng một mình không phải là số
+        #expect(VietnameseNumber.lastNumber(in: "để sau nhé") == nil)
+        #expect(VietnameseNumber.lastNumber(in: "bà ơi") == nil)
+    }
+
+    @Test func wordsMatchReadings() {
+        #expect(VietnameseNumber.words(36) == "ba mươi sáu")
+        #expect(VietnameseNumber.words(21) == "hai mươi mốt")
+        #expect(VietnameseNumber.words(15) == "mười lăm")
+        #expect(VietnameseNumber.words(24) == "hai mươi tư")
+        for n in 1...100 { #expect(VietnameseNumber.lastNumber(in: VietnameseNumber.words(n)) == n) }
     }
 }
 
@@ -492,6 +503,12 @@ struct TwoDigitVoiceTests {
     @Test(arguments: [
         ("Mười 8", 18), ("mười 8", 18), ("10 8", 18), ("20 4", 24), ("Hai mươi 4", 24), ("Chín mươi", 90),
         ("Mười tám.", 18), ("18", 18), ("Năm mươi 6", 56), ("mười | tám", 18),
+        // Cách iOS ghi lại lời nói: chữ số lẫn chữ, nhầm dấu, nói tắt
+        ("3 mươi 6", 36), ("30 6", 36), ("3 6", 36), ("ba mười sáu", 36), ("Ba Mươi Sáu", 36),
+        ("bà mươi sáu", 36), ("ba mươi sau", 36), ("băm sáu", 36), ("ba sáu", 36),
+        ("năm sáu", 56), ("5 6", 56), ("nam mươi sáu", 56), ("năm mười sáu", 56),
+        ("hăm tư", 24), ("hai tư", 24), ("4 mươi 2", 42), ("bốn mười hai", 42),
+        ("tam mươi mốt", 81), ("chín mươi", 90), ("6 mươi 3", 63), ("7 mươi 2", 72),
     ])
     func mixedWordsAndDigits(text: String, expected: Int) {
         #expect(VietnameseNumber.answers(in: text).last == expected)
@@ -507,5 +524,34 @@ struct TwoDigitVoiceTests {
         // Sai hẳn (không phải phần đầu) thì vẫn chấm, không chờ 1,3 giây
         #expect(AnswerJudge.decide(heard: 19, expected: 18, settled: true, final: false) == .accept)
         #expect(AnswerJudge.decide(heard: 10, expected: 18, settled: false, final: true) == .accept)
+    }
+}
+
+// MARK: - Mọi câu app có thể đọc đều có giọng thu sẵn
+
+struct VoiceCoverageTests {
+    /// Sinh câu hỏi thật từ bộ đề với mọi kiểu luyện tập (xuôi, ngược, trộn; lần lượt, xáo trộn; cả 9 bảng)
+    /// và kiểm tra câu hỏi lẫn câu đọc đáp án đều có tệp âm thanh.
+    @Test func everyPracticeLineHasAClip() {
+        var lines = Set<String>()
+        for kind in PracticeSettings.Kind.allCases {
+            for order in PracticeSettings.Order.allCases {
+                for seed in 1...5 {
+                    var deck = QuestionDeck(settings: settings(Set(Fact.tables), order: order, length: .allOnce, kind: kind),
+                                            seed: UInt64(seed))
+                    for q in drain(&deck) {
+                        lines.insert(q.spokenPrompt)
+                        lines.insert(q.fact.spoken)
+                    }
+                }
+            }
+        }
+        // Màn Học: đọc từng phép và "Đọc cả bảng"
+        for t in Fact.tables { for f in Fact.facts(of: t) { lines.insert(f.spoken) } }
+        lines.insert(VoiceClips.wrongText)
+
+        let missing = lines.filter { VoiceClips.url(for: $0) == nil }.sorted()
+        #expect(missing.isEmpty, "Câu chưa có giọng thu sẵn: \(missing.prefix(10))")
+        #expect(lines.count == 9 * 10 * 3 + 1)
     }
 }

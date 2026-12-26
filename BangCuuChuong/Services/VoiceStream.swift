@@ -106,7 +106,7 @@ final class VoiceStream {
         endRequest()
         let request = SFSpeechAudioBufferRecognitionRequest()
         request.shouldReportPartialResults = true
-        request.contextualStrings = (1...100).map(String.init)
+        request.contextualStrings = (1...100).map(String.init) + (1...100).map(VietnameseNumber.words)
         if recognizer.supportsOnDeviceRecognition { request.requiresOnDeviceRecognition = true }
         self.request = request
         box.set(request)

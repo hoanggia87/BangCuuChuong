@@ -329,7 +329,7 @@ struct PracticeView: View {
         SoundFX.shared.play(.wrong)
         withAnimation(.linear(duration: 0.45)) { shakes += 1 }
         if session.wrongTries == 1 {
-            Speaker.shared.speak("Chưa đúng rồi, thử lại nhé!")
+            Speaker.shared.speak(VoiceClips.wrongText)
         }
     }
 
@@ -377,7 +377,10 @@ struct PracticeView: View {
         case .correct:
             praise = Theme.praises.randomElement() ?? "Giỏi quá!"
             SoundFX.shared.play(.correct)
-            if session.streak > 0, session.streak % 5 == 0 { confetti += 1 }
+            if session.streak > 0, session.streak % 5 == 0 {
+                confetti += 1
+                if let line = Speaker.shared.cheer() { praise = line }
+            }
         case .wrong:
             SoundFX.shared.play(.wrong)
             withAnimation(.linear(duration: 0.45)) { shakes += 1 }
@@ -389,7 +392,7 @@ struct PracticeView: View {
                 }
             }
         case .finished:
-            Speaker.shared.stop()
+            if !Speaker.shared.isCheering { Speaker.shared.stop() }
             SoundFX.shared.play(.fanfare)
             if session.stars >= 2 { confetti += 1 }
         case .asking:

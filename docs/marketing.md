@@ -72,8 +72,9 @@ AN TÂM SỬ DỤNG
 ## What's New
 
 ```
-• Mới: mục "Ủng hộ tác giả" ở cuối Trang chủ. App vẫn miễn phí trọn vẹn; ai thấy app hữu ích có thể tự nguyện ủng hộ để tác giả làm thêm nhiều app học tập hay.
-• Thi đấu & xếp hạng: nói hoặc bấm đáp án thật nhanh, so tài trên bảng xếp hạng Game Center theo tuần và mọi thời điểm.
+• Giọng đọc mới ấm áp, tự nhiên cho mọi phép tính và câu hỏi. Giọng có sẵn trong app, không cần mạng.
+• Đúng 5, 10, 15… câu liên tiếp là được khen bằng giọng nói, với 20 lời chúc mừng vui nhộn.
+• Nói đáp án nhận diện tốt hơn: hiểu cả "ba mươi sáu", "ba sáu" hay "băm sáu".
 ```
 
 ## Ghi chú cho người duyệt (App Review Notes)
@@ -82,6 +83,8 @@ AN TÂM SỬ DỤNG
 Hello Apple Review Team,
 
 Thank you for reviewing "Cửu Chương Vui" — a free, offline app for practicing the multiplication tables 1–9, in Vietnamese.
+
+New in version 1.3.0: all spoken prompts (multiplication facts, questions, encouragement) now play pre-recorded audio files bundled inside the app, generated with a text-to-speech service (ElevenLabs). No network connection is needed. A short spoken cheer plays after every 5 correct answers in a row.
 
 HOW TO TEST
 1. Home screen: tap "Học bảng" (Learn) → pick a table → tap any row to hear it read aloud and see a dot illustration.
@@ -103,7 +106,7 @@ LEADERBOARDS (GAME CENTER)
 "Thi đấu & xếp hạng" (Home screen) uses Game Center leaderboards: a timed run of the 10 facts of one multiplication table, answered by voice or number pad (chosen before the run); a correct answer plays a chime and moves to the next question, a wrong answer must be answered again; the lowest time ranks first. In voice mode the microphone is used only during the run. There are 10 leaderboards (tables 1–9 and the total of all 9) in two versions: weekly (recurring) and all-time. Game Center sign-in is optional: without it the player can still race and records are kept on the device. Player names shown are Game Center nicknames.
 
 PERMISSIONS
-Microphone and Speech Recognition are requested ONLY if the user selects the optional "Nói" (speak the answer) mode in Practice settings. The recognized text is used only to check the spoken number and is never stored or transmitted by the app. All other modes work without any permission.
+Microphone and Speech Recognition are requested ONLY when the user answers by voice ("Nói" mode: the default answer mode in Practice, which can be switched to multiple choice or number pad in Practice settings; and the optional voice mode of "Thi đấu"). The recognized text is used only to check the spoken number and is never stored or transmitted by the app. All other modes work without any permission.
 
 AGE RATING 4+
 Elementary multiplication practice only; no objectionable content.

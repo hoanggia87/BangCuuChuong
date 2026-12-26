@@ -117,13 +117,56 @@ final class SoundFX {
     }
 }
 
-/// Đọc tiếng Việt bằng giọng có sẵn của iOS (offline, miễn phí).
+/// Giọng đọc thu sẵn (ElevenLabs, xem tools/voice/elevenlabs.py), đóng trong app dưới dạng tệp .m4a.
+/// Tên tệp: f_<bảng>_<thừa số> (đọc bảng), p_… (câu hỏi), m_… (câu hỏi ngược), wrong, cheer_01…
+enum VoiceClips {
+    static let wrongText = "Chưa đúng rồi, thử lại nhé!"
+
+    /// Câu đọc → tên tệp. Câu nào không có trong bảng thì đọc bằng giọng iOS.
+    static let names: [String: String] = {
+        var map = [wrongText: "wrong"]
+        for t in Fact.tables {
+            for f in Fact.facts(of: t) {
+                let m = f.multiplier
+                map[f.spoken] = "f_\(t)_\(m)"
+                map[Question(id: 0, fact: f, kind: .product, isRetry: false, choices: []).spokenPrompt] = "p_\(t)_\(m)"
+                map[Question(id: 0, fact: f, kind: .missingMultiplier, isRetry: false, choices: []).spokenPrompt] = "m_\(t)_\(m)"
+            }
+        }
+        return map
+    }()
+
+    static func url(_ name: String, in bundle: Bundle = .main) -> URL? {
+        bundle.url(forResource: name, withExtension: "m4a")
+    }
+
+    static func url(for text: String, in bundle: Bundle = .main) -> URL? {
+        names[text].flatMap { url($0, in: bundle) }
+    }
+
+    /// Câu chúc mừng (chữ hiện trên màn hình) theo thứ tự tệp cheer_01, cheer_02…
+    static func cheers(in bundle: Bundle = .main) -> [String] {
+        guard let url = bundle.url(forResource: "cheers", withExtension: "json"),
+              let data = try? Data(contentsOf: url),
+              let list = try? JSONDecoder().decode([String].self, from: data) else { return [] }
+        return list
+    }
+}
+
+/// Đọc tiếng Việt: ưu tiên giọng thu sẵn; câu không có tệp thì dùng giọng có sẵn của iOS (offline, miễn phí).
 @MainActor
-final class Speaker: NSObject, AVSpeechSynthesizerDelegate {
+final class Speaker: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerDelegate {
     static let shared = Speaker()
 
     private let synth = AVSpeechSynthesizer()
     private let voice = AVSpeechSynthesisVoice(language: "vi-VN")
+    private let hasClips = VoiceClips.url("wrong") != nil
+    private let cheerLines = VoiceClips.cheers()
+    private var cheerBag: [Int] = []
+    private var player: AVAudioPlayer?
+    /// Đang phát câu chúc mừng: câu đọc kế tiếp chờ phát xong rồi mới đọc.
+    private var cheering = false
+    private var pending: String?
     private var waiter: (id: ObjectIdentifier, continuation: CheckedContinuation<Void, Never>)?
 
     override private init() {
@@ -131,17 +174,26 @@ final class Speaker: NSObject, AVSpeechSynthesizerDelegate {
         synth.delegate = self
     }
 
-    var hasVoice: Bool { voice != nil }
-    var isSpeaking: Bool { synth.isSpeaking }
+    var hasVoice: Bool { hasClips || voice != nil }
+    var isSpeaking: Bool { synth.isSpeaking || player?.isPlaying == true || pending != nil }
     var enabled: Bool { UserDefaults.standard.bool(forKey: Prefs.voiceOn) && hasVoice }
+    var isCheering: Bool { cheering }
 
     func speak(_ text: String) {
         #if DEBUG
         DemoLog.mark("say:\(text)")
         #endif
         guard enabled else { return }
+        if cheering {
+            pending = text
+            return
+        }
         stop()
-        synth.speak(makeUtterance(text))
+        if let url = VoiceClips.url(for: text) {
+            play(url)
+        } else if voice != nil {
+            synth.speak(makeUtterance(text))
+        }
     }
 
     /// Đọc và chờ đọc xong (dùng cho "Đọc cả bảng").
@@ -154,19 +206,55 @@ final class Speaker: NSObject, AVSpeechSynthesizerDelegate {
             return
         }
         stop()
-        let utterance = makeUtterance(text)
-        await withCheckedContinuation { continuation in
-            waiter = (ObjectIdentifier(utterance), continuation)
-            synth.speak(utterance)
+        if let url = VoiceClips.url(for: text), let p = play(url) {
+            await withCheckedContinuation { continuation in
+                waiter = (ObjectIdentifier(p), continuation)
+            }
+        } else if voice != nil {
+            let utterance = makeUtterance(text)
+            await withCheckedContinuation { continuation in
+                waiter = (ObjectIdentifier(utterance), continuation)
+                synth.speak(utterance)
+            }
         }
     }
 
+    /// Phát một câu chúc mừng ngẫu nhiên (không lặp lại cho tới khi hết lượt). Trả về chữ để hiện lên màn hình.
+    @discardableResult
+    func cheer() -> String? {
+        guard enabled, !cheerLines.isEmpty else { return nil }
+        if cheerBag.isEmpty { cheerBag = Array(cheerLines.indices).shuffled() }
+        let i = cheerBag.removeLast()
+        let text = cheerLines[i]
+        #if DEBUG
+        DemoLog.mark("cheer:\(text)")
+        #endif
+        guard let url = VoiceClips.url(String(format: "cheer_%02d", i + 1)) else { return text }
+        stop()
+        if play(url) != nil { cheering = true }
+        return text
+    }
+
     func stop() {
+        cheering = false
+        pending = nil
         if synth.isSpeaking { synth.stopSpeaking(at: .immediate) }
+        player?.stop()
+        player = nil
         if let current = waiter {
             waiter = nil
             current.continuation.resume()
         }
+    }
+
+    @discardableResult
+    private func play(_ url: URL) -> AVAudioPlayer? {
+        AppAudio.activate()
+        guard let p = try? AVAudioPlayer(contentsOf: url) else { return nil }
+        p.delegate = self
+        player = p
+        p.play()
+        return p
     }
 
     private func makeUtterance(_ text: String) -> AVSpeechUtterance {
@@ -179,6 +267,16 @@ final class Speaker: NSObject, AVSpeechSynthesizerDelegate {
     }
 
     private func didEnd(_ id: ObjectIdentifier) {
+        if let p = player, ObjectIdentifier(p) == id {
+            player = nil
+            if cheering {
+                cheering = false
+                if let next = pending {
+                    pending = nil
+                    speak(next)
+                }
+            }
+        }
         guard let current = waiter, current.id == id else { return }
         waiter = nil
         current.continuation.resume()
@@ -191,6 +289,16 @@ final class Speaker: NSObject, AVSpeechSynthesizerDelegate {
 
     nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didCancel utterance: AVSpeechUtterance) {
         let id = ObjectIdentifier(utterance)
+        Task { @MainActor in self.didEnd(id) }
+    }
+
+    nonisolated func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) {
+        let id = ObjectIdentifier(player)
+        Task { @MainActor in self.didEnd(id) }
+    }
+
+    nonisolated func audioPlayerDecodeErrorDidOccur(_ player: AVAudioPlayer, error: Error?) {
+        let id = ObjectIdentifier(player)
         Task { @MainActor in self.didEnd(id) }
     }
 }
