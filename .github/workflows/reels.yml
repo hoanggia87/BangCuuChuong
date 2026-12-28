@@ -2,7 +2,7 @@ name: Reels lên fanpage   # video social/reels/*.mp4 theo lịch social/reels.j
 
 on:
   schedule:
-    - cron: '30 4 * * *'   # 04:30 UTC = 11:30 giờ Việt Nam: đăng video "daily" có ngày đăng là hôm nay
+    - cron: '37 3 * * *'   # mỗi ngày: tải lên và hẹn giờ trên Facebook các video "daily" có ngày đăng trong 20 ngày tới
   workflow_dispatch:
     inputs:
       dry_run:
@@ -17,10 +17,9 @@ on:
         description: 'Chỉ kiểm tra trạng thái các Reels đã hẹn giờ'
         type: boolean
         default: false
-      today:
-        description: 'Chế độ hằng ngày: chỉ đăng video có ngày đăng là hôm nay'
-        type: boolean
-        default: false
+      days:
+        description: 'Chế độ hằng ngày: hẹn giờ các video "daily" trong bao nhiêu ngày tới (0 = tắt)'
+        default: '0'
       only:
         description: 'Chỉ các video này, ví dụ v01,v03 (để trống = tất cả)'
         required: false
@@ -48,5 +47,5 @@ jobs:
           ONLY: ${{ inputs.only }}
           CHECK: ${{ inputs.check || 'false' }}
           UPDATE_DESC: ${{ inputs.update_desc || 'false' }}
-          TODAY: ${{ github.event_name == 'schedule' || inputs.today }}
+          DAYS: ${{ github.event_name == 'schedule' && '20' || inputs.days }}
         run: node tools/fb/schedule_reels.mjs

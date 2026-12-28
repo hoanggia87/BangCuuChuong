@@ -3,10 +3,11 @@
 //
 // Hai kiểu trong lịch:
 //   "scheduled": true  → đã tải lên và hẹn giờ trên Facebook rồi, script không bao giờ đụng lại.
-//   "daily": true      → mỗi ngày (cron 11:30) chạy với --today: đăng ngay video có ngày đăng là hôm nay
-//                        (giờ Việt Nam), bỏ qua nếu fanpage đã có Reels cùng tiêu đề.
-//   còn lại            → chạy tay (không --today): tải lên và hẹn giờ trên Facebook (chỉ được trong ~30 ngày tới).
-//   FB_PAGE_ID=... FB_PAGE_TOKEN=... node tools/fb/schedule_reels.mjs [--today] [--dry-run] [--only v01,v03]
+//   "daily": true      → mỗi ngày workflow chạy với --days 20: video nào có giờ đăng trong 20 ngày tới thì tải lên
+//                        và hẹn giờ trên Facebook (Facebook tự đăng đúng giờ, lịch GitHub có trễ cũng không sao),
+//                        bỏ qua nếu fanpage đã có Reels cùng tiêu đề (đã đăng hoặc đã hẹn giờ).
+//   còn lại            → chạy tay (không --days): tải lên và hẹn giờ trên Facebook (chỉ được trong ~30 ngày tới).
+//   FB_PAGE_ID=... FB_PAGE_TOKEN=... node tools/fb/schedule_reels.mjs [--days 20] [--dry-run] [--only v01,v03]
 import { readFileSync, statSync } from 'node:fs';
 
 const root = new URL('../../', import.meta.url);
@@ -20,9 +21,8 @@ const args = process.argv.slice(2);
 const dryRun = args.includes('--dry-run') || process.env.DRY_RUN === 'true';
 const onlyRaw = (args.includes('--only') ? args[args.indexOf('--only') + 1] : process.env.ONLY) || '';
 const only = onlyRaw.split(',').map(s => s.trim()).filter(Boolean);
-const today = args.includes('--today') || process.env.TODAY === 'true';
+const ahead = Number((args.includes('--days') ? args[args.indexOf('--days') + 1] : process.env.DAYS) || 0);
 const { FB_PAGE_ID: pageId, FB_PAGE_TOKEN: token } = process.env;
-const vnDay = d => new Date(d).toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' });
 
 const CTA = JSON.parse(readFileSync(new URL('social/cta.json', root), 'utf8'));
 export const description = r =>
@@ -59,22 +59,29 @@ if (args.includes('--check') || process.env.CHECK === 'true') {
     console.log(`${r.video} ${r.at.slice(0, 10)}: ${v.error ? 'LỖI ' + v.error.message
       : `video=${v.status?.video_status} đăng=${v.published} hẹn=${when} ${v.published ? v.permalink_url ?? '' : ''}`}`);
   }
+  const titles = await postedTitles();
+  console.log(`video_reels liệt kê ${titles.size} Reels; lịch có trong đó: ${plan.filter(r => titles.has(r.title)).map(r => r.video).join(',')}`);
   process.exit(0);
 }
 
-/** Tiêu đề (dòng đầu mô tả) của các Reels đã đăng gần đây trên fanpage. */
+/** Tiêu đề (dòng đầu mô tả) của các Reels trên fanpage, cả đã đăng lẫn đã hẹn giờ. */
 async function postedTitles() {
-  const q = new URLSearchParams({ fields: 'description', limit: '50', access_token: token });
-  const json = await (await fetch(`${GRAPH}/${pageId}/video_reels?${q}`)).json();
-  if (json.error) throw new Error(`video_reels: ${json.error.message}`);
-  return new Set((json.data ?? []).map(v => (v.description ?? '').split('\n')[0].trim()));
+  const titles = new Set();
+  let url = `${GRAPH}/${pageId}/video_reels?${new URLSearchParams({ fields: 'description', limit: '100', access_token: token })}`;
+  for (let i = 0; i < 5 && url; i++) {
+    const json = await (await fetch(url)).json();
+    if (json.error) throw new Error(`video_reels: ${json.error.message}`);
+    for (const v of json.data ?? []) titles.add((v.description ?? '').split('\n')[0].trim());
+    url = json.paging?.next;
+  }
+  return titles;
 }
 
 const queue = plan.filter(r => !r.scheduled && (!only.length || only.includes(r.video)))
-  .filter(r => today ? r.daily && vnDay(r.at) === vnDay(Date.now()) : !r.daily);
-if (!queue.length) console.log(today ? 'Hôm nay không có Reels trong lịch.' : 'Không có video nào cần hẹn giờ.');
-const posted = today && pageId && token ? await postedTitles() : new Set();
-if (today && pageId && token) console.log(`Fanpage có ${posted.size} Reels gần đây.`);
+  .filter(r => ahead ? r.daily && new Date(r.at) <= Date.now() + ahead * 86400e3 : !r.daily);
+if (!queue.length) console.log(ahead ? `Không có Reels nào trong ${ahead} ngày tới cần hẹn giờ.` : 'Không có video nào cần hẹn giờ.');
+const posted = ahead && pageId && token ? await postedTitles() : new Set();
+if (ahead && pageId && token) console.log(`Fanpage có ${posted.size} Reels (đã đăng hoặc đã hẹn giờ).`);
 
 let done = 0;
 for (const r of queue) {
@@ -82,8 +89,8 @@ for (const r of queue) {
   const file = new URL(`social/reels/${r.video}.mp4`, root);
   const size = statSync(file).size;
   console.log(`--- ${r.video} · đăng lúc ${r.at} · ${(size / 1e6).toFixed(1)} MB\n${description(r)}`);
-  if (today && posted.has(r.title)) { console.log('(Đã đăng rồi, bỏ qua.)'); continue; }
-  if (!today && when < Date.now() / 1000 + 15 * 60) { console.log('(Giờ đăng đã qua, bỏ qua.)'); continue; }
+  if (posted.has(r.title)) { console.log('(Đã có trên fanpage, bỏ qua.)'); continue; }
+  if (when < Date.now() / 1000 + 15 * 60) { console.log('(Giờ đăng đã qua, bỏ qua.)'); continue; }
   if (dryRun) continue;
 
   const { video_id: videoId } = await graph(`/${pageId}/video_reels`, { upload_phase: 'start' });
@@ -94,11 +101,9 @@ for (const r of queue) {
   });
   const upJson = await up.json();
   if (!up.ok || !upJson.success) throw new Error(`Tải ${r.video} lỗi: ${upJson.debug_info?.message ?? up.status}`);
-  await graph(`/${pageId}/video_reels`, today
-    ? { upload_phase: 'finish', video_id: videoId, video_state: 'PUBLISHED', description: description(r) }
-    : { upload_phase: 'finish', video_id: videoId, video_state: 'SCHEDULED',
-        scheduled_publish_time: String(when), description: description(r) });
-  console.log(`${today ? 'Đã đăng' : 'Đã hẹn giờ'} ${r.video}: video ${videoId}`);
+  await graph(`/${pageId}/video_reels`, { upload_phase: 'finish', video_id: videoId, video_state: 'SCHEDULED',
+    scheduled_publish_time: String(when), description: description(r) });
+  console.log(`Đã hẹn giờ ${r.video}: video ${videoId}`);
   done++;
 }
-console.log(dryRun ? '(Chạy thử, chưa tải gì.)' : `Xong: ${today ? 'đăng' : 'hẹn giờ'} ${done} Reels.`);
+console.log(dryRun ? '(Chạy thử, chưa tải gì.)' : `Xong: hẹn giờ ${done} Reels.`);

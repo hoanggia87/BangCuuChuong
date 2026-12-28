@@ -30,12 +30,12 @@ def number_for(day: date, slot: int) -> int:
     return (day - START).days * 4 + slot + 1
 
 
-def slot_now(now: datetime | None = None) -> tuple[date, int]:
-    """Bài nào đến giờ đăng (theo giờ Việt Nam). Cron của GitHub có thể trễ, nên chia theo khoảng giờ."""
-    now = (now or datetime.now(VN)).astimezone(VN)
-    h = now.hour + now.minute / 60
-    slot = 0 if h < 10 else 1 if h < 14.5 else 2 if h < 19.5 else 3
-    return now.date(), slot
+POST_AT = [(7, 30), (12, 0), (17, 0), (21, 30)]   # giờ đăng (giờ Việt Nam) của 4 buổi
+
+
+def slot_time(day: date, slot: int) -> datetime:
+    h, m = POST_AT[slot]
+    return datetime(day.year, day.month, day.day, h, m, tzinfo=VN)
 
 
 def problem(n: int) -> dict:

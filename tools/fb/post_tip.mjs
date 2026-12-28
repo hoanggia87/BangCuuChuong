@@ -2,10 +2,14 @@
 // Lịch đăng: cứ 3 "Mẹo nhớ" (social/tips.json) thì xen 1 "Tính năng" (social/features.json);
 // mẹo hết thì đăng nốt các tính năng còn lại.
 // Chạy tự động mỗi ngày bằng GitHub Actions (.github/workflows/fanpage.yml), hoặc chạy tay:
+//   FB_PAGE_ID=... FB_PAGE_TOKEN=... node tools/fb/post_tip.mjs --days 7 [--dry-run]
+//     → hẹn giờ sẵn trên Facebook mỗi ngày một bài lúc 20:00 (giờ Việt Nam) cho 7 ngày tới. Cách workflow dùng:
+//       Facebook tự đăng đúng giờ, lịch chạy của GitHub có trễ vài tiếng cũng không sao.
 //   FB_PAGE_ID=... FB_PAGE_TOKEN=... node tools/fb/post_tip.mjs [--dry-run] [--force] [--id 12 | --id f3] [--after tip:3]
+//     → đăng ngay một bài (chạy tay).
 //
-// Không lưu trạng thái: script đọc bài đã đăng trên fanpage, tìm "Mẹo nhớ #N:" hoặc "Tính năng #N:" mới nhất,
-// rồi đăng bài đứng sau nó trong lịch. Mỗi ngày (giờ Việt Nam) chỉ đăng một bài, trừ khi dùng --force.
+// Không lưu trạng thái: script đọc bài đã đăng và đã hẹn giờ trên fanpage, tìm "Mẹo nhớ #N:" hoặc "Tính năng #N:"
+// mới nhất, rồi đăng (hoặc hẹn giờ) các bài đứng sau nó trong lịch. Mỗi ngày (giờ Việt Nam) chỉ một bài.
 import { readFileSync } from 'node:fs';
 
 const root = new URL('../../', import.meta.url);
@@ -100,6 +104,58 @@ const find = ref => schedule.findIndex(e => e.kind === ref.kind && e.item.id ===
 const configured = Boolean(pageId && token);
 if (!configured && !dryRun) {
   console.log('Chưa cấu hình FB_PAGE_ID và FB_PAGE_TOKEN (GitHub Secrets) — bỏ qua, chưa đăng gì.');
+  process.exit(0);
+}
+
+const POST_AT = '20:00';   // giờ đăng, giờ Việt Nam
+const aheadDays = Number(argValue('--days') ?? process.env.DAYS ?? 0);
+const refOf = message => {
+  const m = (message ?? '').match(/^(Mẹo nhớ|Tính năng) #(\d+):/m);
+  return m && { kind: m[1] === 'Mẹo nhớ' ? 'tip' : 'feature', id: Number(m[2]) };
+};
+
+/** Bài trong lịch đã hẹn giờ muộn nhất: { kind, id, day } hoặc null. */
+async function lastPlannedPost() {
+  let best = null;
+  let page = await graph('GET', `/${pageId}/scheduled_posts`, { fields: 'message,scheduled_publish_time', limit: '100' });
+  for (let i = 0; i < 5 && page; i++) {
+    for (const p of page.data ?? []) {
+      const ref = refOf(p.message);
+      if (ref && (!best || p.scheduled_publish_time > best.at)) best = { ...ref, at: p.scheduled_publish_time };
+    }
+    page = page.paging?.next ? await (await fetch(page.paging.next)).json() : null;
+  }
+  const ms = t => (typeof t === 'number' ? t * 1000 : Date.parse(t));
+  return best && { kind: best.kind, id: best.id, day: vnDay(ms(best.at)) };
+}
+
+if (aheadDays > 0) {
+  if (!configured) throw new Error('Thiếu FB_PAGE_ID / FB_PAGE_TOKEN.');
+  const last = (await lastPlannedPost()) ?? (await lastScheduledPost());
+  let index = last ? find(last) + 1 : 0;
+  if (last && index === 0) throw new Error(`Bài cuối (${LABEL[last.kind]} #${last.id}) không có trong lịch.`);
+  console.log(last ? `Bài cuối đã có: ${LABEL[last.kind]} #${last.id} ngày ${last.day}.` : 'Fanpage chưa có bài nào trong lịch.');
+  const at = day => new Date(`${day}T${POST_AT}:00+07:00`);
+  const nextDay = day => vnDay(at(day).getTime() + 86400e3);
+  let day = last ? nextDay(last.day) : vnDay(Date.now());
+  while (at(day) < Date.now() + 15 * 60e3) day = nextDay(day);   // Facebook chỉ nhận hẹn giờ sau ít nhất 10 phút
+  const until = Date.now() + aheadDays * 86400e3;
+  let done = 0;
+  for (; at(day) <= until && schedule[index]; day = nextDay(day), index++) {
+    const entry = schedule[index];
+    console.log(`--- Bài ${index + 1}/${schedule.length} · ${LABEL[entry.kind]} #${entry.item.id} · hẹn ${day} ${POST_AT}`);
+    if (dryRun) continue;
+    const head = await fetch(imageUrl(entry), { method: 'HEAD' });
+    if (!head.ok) throw new Error(`Ảnh chưa có trên GitHub Pages (${head.status}): ${imageUrl(entry)}`);
+    const result = await graph('POST', `/${pageId}/photos`, {
+      url: imageUrl(entry), caption: caption(entry),
+      published: 'false', scheduled_publish_time: String(Math.floor(at(day).getTime() / 1000)),
+    });
+    console.log(`Đã hẹn giờ: post ${result.post_id ?? result.id}`);
+    done++;
+  }
+  if (!schedule[index]) console.log(`Đã hẹn hết ${schedule.length} bài trong lịch. Thêm mẹo hoặc tính năng mới để tiếp tục.`);
+  console.log(dryRun ? '(Chạy thử, chưa hẹn giờ gì.)' : `Xong: hẹn giờ ${done} bài.`);
   process.exit(0);
 }
 

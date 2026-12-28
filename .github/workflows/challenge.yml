@@ -1,24 +1,20 @@
-name: Thử thách toán lên fanpage   # 4 bài mỗi ngày, ảnh vẽ bằng tools/fb/challenge.py
+name: Thử thách toán lên fanpage   # 4 bài mỗi ngày (7:30, 12:00, 17:00, 21:30), ảnh vẽ bằng tools/fb/challenge.py
 
+# Hẹn giờ sẵn trên Facebook cho 7 ngày tới; Facebook tự đăng đúng giờ.
+# Lịch chạy của GitHub hay trễ vài tiếng nên chỉ dùng để nạp thêm bài, chạy 2 lần/ngày cho chắc.
 on:
   schedule:
-    - cron: '30 0 * * *'    # 07:30 giờ Việt Nam
-    - cron: '0 5 * * *'     # 12:00
-    - cron: '0 10 * * *'    # 17:00
-    - cron: '30 14 * * *'   # 21:30
+    - cron: '17 2 * * *'
+    - cron: '47 14 * * *'
   workflow_dispatch:
     inputs:
       dry_run:
         description: 'Chỉ xem trước, không đăng'
         type: boolean
         default: true
-      slot:
-        description: 'Buổi: 0 sáng, 1 trưa, 2 chiều, 3 tối (để trống = theo giờ hiện tại)'
-        required: false
-      force:
-        description: 'Đăng kể cả trước ngày bắt đầu'
-        type: boolean
-        default: false
+      days:
+        description: 'Hẹn giờ sẵn bao nhiêu ngày tới'
+        default: '7'
 
 permissions:
   contents: read
@@ -36,11 +32,10 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install pillow requests
-      - name: Đăng thử thách đến giờ
+      - name: Hẹn giờ thử thách những ngày tới
         env:
           FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
           FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
           DRY_RUN: ${{ inputs.dry_run || 'false' }}
-          SLOT: ${{ inputs.slot }}
-          FORCE: ${{ inputs.force || 'false' }}
+          DAYS: ${{ inputs.days || '7' }}
         run: python3 tools/fb/post_challenge.py

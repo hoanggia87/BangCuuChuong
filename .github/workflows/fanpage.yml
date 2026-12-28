@@ -1,8 +1,11 @@
 name: Đăng mẹo lên fanpage   # mẹo nhớ + tính năng app, xen kẽ 3:1
 
+# Hẹn giờ sẵn trên Facebook mỗi ngày một bài lúc 20:00 (giờ Việt Nam) cho 7 ngày tới; Facebook tự đăng đúng giờ.
+# Lịch chạy của GitHub hay trễ vài tiếng nên chỉ dùng để nạp thêm bài.
 on:
   schedule:
-    - cron: '0 13 * * *'   # 13:00 UTC = 20:00 giờ Việt Nam (GitHub có thể chạy trễ vài phút)
+    - cron: '23 2 * * *'
+    - cron: '53 14 * * *'
   workflow_dispatch:
     inputs:
       dry_run:
@@ -13,6 +16,9 @@ on:
         description: 'Đăng kể cả khi hôm nay đã đăng một bài'
         type: boolean
         default: false
+      days:
+        description: 'Hẹn giờ sẵn bao nhiêu ngày tới (0 = đăng ngay một bài, theo force và tip_id)'
+        default: '7'
       tip_id:
         description: 'Đăng đúng bài: 12 = Mẹo nhớ #12, f3 = Tính năng #3 (để trống = bài tiếp theo)'
         required: false
@@ -34,11 +40,12 @@ jobs:
           node-version: 22
       - name: Kiểm tra lại nội dung (phép tính, ảnh, chính tả)
         run: python3 social/check_tips.py
-      - name: Đăng bài tiếp theo
+      - name: Hẹn giờ hoặc đăng bài tiếp theo
         env:
           FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
           FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
           DRY_RUN: ${{ inputs.dry_run || 'false' }}
           FORCE: ${{ inputs.force || 'false' }}
           TIP_ID: ${{ inputs.tip_id }}
+          DAYS: ${{ github.event_name == 'schedule' && '7' || inputs.days }}
         run: node tools/fb/post_tip.mjs

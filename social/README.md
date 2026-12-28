@@ -1,8 +1,11 @@
 # Tự đăng bài lên fanpage: "Mẹo nhớ" và "Tính năng"
 
-Mỗi ngày **20:00 giờ Việt Nam**, GitHub Actions (`.github/workflows/fanpage.yml`) chạy `tools/fb/post_tip.mjs`.
-Lịch đăng: **cứ 3 "Mẹo nhớ" thì xen 1 "Tính năng"** (30 mẹo + 12 tính năng = 42 ngày). Script đọc bài đã đăng trên fanpage,
-tìm "Mẹo nhớ #N:" hoặc "Tính năng #N:" mới nhất rồi đăng bài kế tiếp trong lịch. Mỗi ngày tối đa một bài.
+Mỗi ngày một bài lúc **20:00 giờ Việt Nam**. GitHub Actions (`.github/workflows/fanpage.yml`) chạy `tools/fb/post_tip.mjs --days 7`
+để **hẹn giờ sẵn trên Facebook** các bài của 7 ngày tới; Facebook tự đăng đúng giờ (lịch chạy của GitHub hay trễ vài tiếng,
+nên không dùng nó để đăng trực tiếp). Thử thách toán (`challenge.yml`) và Reels "daily" (`reels.yml`) cũng hẹn giờ sẵn như vậy.
+Lịch đăng: **cứ 3 "Mẹo nhớ" thì xen 1 "Tính năng"** (30 mẹo + 12 tính năng = 42 ngày). Script đọc bài đã đăng và đã hẹn giờ trên
+fanpage, tìm "Mẹo nhớ #N:" hoặc "Tính năng #N:" mới nhất rồi hẹn giờ các bài kế tiếp trong lịch. Bài đã hẹn giờ xem ở
+Meta Business Suite → Nội dung → Đã lên lịch.
 
 - Mẹo nhớ: `social/tips.json` (tiêu đề, giải thích, ví dụ, câu thêm) → ảnh `docs/social/meo-XX.jpg`.
 - Tính năng: `social/features.json` (tiêu đề, giải thích, 2–4 ý, ảnh màn hình trong `social/screens/`) → ảnh `docs/social/tinh-nang-XX.jpg`.
