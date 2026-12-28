@@ -59,25 +59,23 @@ if (args.includes('--check') || process.env.CHECK === 'true') {
     console.log(`${r.video} ${r.at.slice(0, 10)}: ${v.error ? 'LỖI ' + v.error.message
       : `video=${v.status?.video_status} đăng=${v.published} hẹn=${when} ${v.published ? v.permalink_url ?? '' : ''}`}`);
   }
-  for (const [edge, fields] of [['video_reels', 'description'], ['videos', 'description,published,scheduled_publish_time'],
-                                 ['scheduled_posts', 'message']]) {
-    const json = await (await fetch(`${GRAPH}/${pageId}/${edge}?${new URLSearchParams({ fields, limit: '100', access_token: token })}`)).json();
-    if (json.error) { console.log(`${edge}: LỖI ${json.error.message}`); continue; }
-    const titles = new Set((json.data ?? []).map(v => (v.description ?? v.message ?? '').split('\n')[0].trim()));
-    console.log(`${edge}: ${json.data?.length} mục; lịch có trong đó: ${plan.filter(r => titles.has(r.title)).map(r => r.video).join(',')}`);
-  }
+  const titles = await postedTitles();
+  console.log(`Fanpage có (đã đăng hoặc đã hẹn giờ): ${plan.filter(r => titles.has(r.title)).map(r => r.video).join(',')}`);
   process.exit(0);
 }
 
 /** Tiêu đề (dòng đầu mô tả) của các Reels trên fanpage, cả đã đăng lẫn đã hẹn giờ. */
 async function postedTitles() {
+  // video_reels chỉ trả về Reels đã đăng; Reels đã hẹn giờ nằm trong scheduled_posts (mô tả ở trường message).
   const titles = new Set();
-  let url = `${GRAPH}/${pageId}/video_reels?${new URLSearchParams({ fields: 'description', limit: '100', access_token: token })}`;
-  for (let i = 0; i < 5 && url; i++) {
-    const json = await (await fetch(url)).json();
-    if (json.error) throw new Error(`video_reels: ${json.error.message}`);
-    for (const v of json.data ?? []) titles.add((v.description ?? '').split('\n')[0].trim());
-    url = json.paging?.next;
+  for (const [edge, fields] of [['video_reels', 'description'], ['scheduled_posts', 'message']]) {
+    let url = `${GRAPH}/${pageId}/${edge}?${new URLSearchParams({ fields, limit: '100', access_token: token })}`;
+    for (let i = 0; i < 5 && url; i++) {
+      const json = await (await fetch(url)).json();
+      if (json.error) throw new Error(`${edge}: ${json.error.message}`);
+      for (const v of json.data ?? []) titles.add((v.description ?? v.message ?? '').split('\n')[0].trim());
+      url = json.paging?.next;
+    }
   }
   return titles;
 }
