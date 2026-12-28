@@ -59,8 +59,13 @@ if (args.includes('--check') || process.env.CHECK === 'true') {
     console.log(`${r.video} ${r.at.slice(0, 10)}: ${v.error ? 'LỖI ' + v.error.message
       : `video=${v.status?.video_status} đăng=${v.published} hẹn=${when} ${v.published ? v.permalink_url ?? '' : ''}`}`);
   }
-  const titles = await postedTitles();
-  console.log(`video_reels liệt kê ${titles.size} Reels; lịch có trong đó: ${plan.filter(r => titles.has(r.title)).map(r => r.video).join(',')}`);
+  for (const [edge, fields] of [['video_reels', 'description'], ['videos', 'description,published,scheduled_publish_time'],
+                                 ['scheduled_posts', 'message']]) {
+    const json = await (await fetch(`${GRAPH}/${pageId}/${edge}?${new URLSearchParams({ fields, limit: '100', access_token: token })}`)).json();
+    if (json.error) { console.log(`${edge}: LỖI ${json.error.message}`); continue; }
+    const titles = new Set((json.data ?? []).map(v => (v.description ?? v.message ?? '').split('\n')[0].trim()));
+    console.log(`${edge}: ${json.data?.length} mục; lịch có trong đó: ${plan.filter(r => titles.has(r.title)).map(r => r.video).join(',')}`);
+  }
   process.exit(0);
 }
 
