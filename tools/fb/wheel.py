@@ -177,20 +177,32 @@ def capy_sitting(img, x, y):
 
 
 def capy_sleeping(img, x, y):
-    """Capybara nằm ngủ, có chữ zZZ (tự vẽ)."""
-    w, h = 250, 140
-    shapes = [('r', (8, 40, 244, 134), 46), ('e', (164, 26, 192, 54))]
-    det = [('clip', (186, 52, 270, 140), CAPY_DARK),
-           ('e', (171, 33, 186, 48), CAPY_DARK),
-           ('arc', (186, 72, 210, 92), INK, 20, 160, 4),
-           ('e', (170, 94, 194, 106), BLUSH),
-           ('arc', (130, 100, 176, 150), CAPY_LINE, 200, 300, 4),
-           ('line', (30, 112, 60, 112), CAPY_LINE, 0)]
+    """Capybara nằm ngủ nhìn sang phải: đầu vuông to, mõm đậm, tai tròn, chân ngắn, quả quýt trên đầu, chữ zZZ."""
+    w, h = 250, 160
+    shapes = [('r', (8, 58, 178, 146), 44),            # thân
+              ('r', (124, 32, 244, 128), 40),          # đầu vuông to
+              ('e', (138, 16, 166, 44)),               # tai
+              ('r', (34, 126, 68, 152), 12),           # chân sau
+              ('r', (134, 122, 172, 152), 12)]         # chân trước
+    det = [('clip', (206, 38, 290, 140), CAPY_DARK),   # mõm
+           ('e', (146, 24, 158, 36), CAPY_DARK),       # trong tai
+           ('arc', (164, 56, 190, 76), INK, 20, 160, 5),   # mắt nhắm
+           ('e', (226, 54, 235, 63), INK),             # lỗ mũi
+           ('arc', (216, 90, 238, 108), INK, 30, 150, 3),  # miệng cười
+           ('e', (160, 84, 188, 98), BLUSH),           # má hồng
+           ('arc', (24, 78, 100, 152), CAPY_LINE, 200, 290, 4),   # đùi sau
+           ('line', (134, 136, 134, 150), CAPY_LINE, 0)]
     layer = capy_layer(shapes, (w, h), det)
     img.paste(layer, (int(x * S), int(y * S)), layer)
     dr = ImageDraw.Draw(img)
-    for i, (sz, dx, dy) in enumerate([(26, 150, 14), (34, 182, -6), (44, 220, -32)]):
-        dr.text(s(x + dx, y + dy), 'z' if i == 0 else 'Z', font=font(sz * S), fill=CAPY_LINE, anchor='mm')
+    ox, oy, r = x + 188, y + 20, 15                    # quả quýt trên đầu
+    dr.ellipse(s(ox - r - 3, oy - r - 3, ox + r + 3, oy + r + 3), fill=CAPY_LINE)
+    dr.ellipse(s(ox - r, oy - r, ox + r, oy + r), fill='#FF9F1C')
+    dr.ellipse(s(ox - 8, oy - 9, ox - 2, oy - 3), fill='#FFD08A')
+    dr.ellipse(s(ox + 1, oy - r - 9, ox + 17, oy - r + 1), fill='#4CAF50', outline=CAPY_LINE, width=2 * S)
+    for i, (sz, dx, dy) in enumerate([(26, 72, 34), (34, 98, 10), (44, 128, -20)]):
+        dr.text(s(x + dx, y + dy), 'z' if i == 0 else 'Z', font=font(sz * S), fill=CAPY_LINE, anchor='mm',
+                stroke_width=3 * S, stroke_fill='white')
 
 
 def chubby_star(img, cx, cy, r):
