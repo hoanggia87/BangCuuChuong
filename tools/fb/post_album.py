@@ -14,6 +14,12 @@ GRAPH = f"https://graph.facebook.com/{os.environ.get('FB_GRAPH_VERSION', 'v23.0'
 args = sys.argv[1:]
 dry = '--dry-run' in args or os.environ.get('DRY_RUN') == 'true'
 at_raw = (args[args.index('--at') + 1] if '--at' in args else os.environ.get('AT') or '').strip()
+check_id = os.environ.get('CHECK_ID', '').strip()
+if check_id:   # chỉ xem trạng thái một bài: đã công khai chưa, link
+    r = requests.get(f'{GRAPH}/{check_id}', params={'fields': 'is_published,created_time,permalink_url,status_type',
+                                                   'access_token': os.environ['FB_PAGE_TOKEN']}, timeout=60)
+    print(r.json())
+    sys.exit(0)
 spec_path = next(a for a in args if a.endswith('.json'))
 page, token = os.environ.get('FB_PAGE_ID'), os.environ.get('FB_PAGE_TOKEN')
 

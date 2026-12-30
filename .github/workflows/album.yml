@@ -9,6 +9,9 @@ on:
       at:
         description: 'Hẹn giờ (giờ Việt Nam), ví dụ 2026-12-30T20:30 — để trống = đăng ngay'
         required: false
+      check_id:
+        description: 'Chỉ kiểm tra trạng thái bài có id này (bỏ qua các ô khác)'
+        required: false
       dry_run:
         description: 'Chỉ xem trước, không đăng'
         type: boolean
@@ -32,4 +35,5 @@ jobs:
           FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
           DRY_RUN: ${{ inputs.dry_run }}
           AT: ${{ inputs.at }}
+          CHECK_ID: ${{ inputs.check_id }}
         run: python3 tools/fb/post_album.py "${{ inputs.spec }}"
