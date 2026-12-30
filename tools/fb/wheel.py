@@ -8,7 +8,7 @@ import os
 import sys
 
 import qrcode
-from PIL import Image, ImageChops, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter
 
 from challenge import ICON, INK, MUL, ROOT, STORE, font
 
@@ -122,87 +122,22 @@ def pencil(img, x, y):
     img.paste(layer, (int(x * S), int(y * S)), layer)
 
 
-CAPY, CAPY_DARK, CAPY_LINE, BLUSH = '#EE9F62', '#CF7643', '#4A2A1E', '#F38B7C'
+CAPY_DIR = os.path.join(ROOT, 'social', 'assets', 'capybara')   # sticker capybara (ảnh AI tạo, nền trong suốt)
 
 
-def sticker(shapes, size, outline=5):
-    """Hình khối hợp từ nhiều hình (trả về mặt nạ L), kèm mặt nạ viền dày `outline` px."""
-    m = Image.new('L', (size[0] * S, size[1] * S), 0)
-    d = ImageDraw.Draw(m)
-    for kind, box, *rest in shapes:
-        box = s(*box)
-        if kind == 'e':
-            d.ellipse(box, fill=255)
-        else:
-            d.rounded_rectangle(box, rest[0] * S, fill=255)
-    k = outline * S * 2 + 1
-    return m, m.filter(ImageFilter.MaxFilter(k))
+def capy(img, name, x, y, w):
+    """Dán sticker capybara social/assets/capybara/<name>.png, rộng w px, góc trên trái (x, y)."""
+    st = Image.open(os.path.join(CAPY_DIR, f'{name}.png')).convert('RGBA')
+    st = st.resize((w * S, round(st.height * w / st.width) * S), Image.LANCZOS)
+    img.paste(st, (int(x * S), int(y * S)), st)
 
 
-def capy_layer(shapes, size, details):
-    body, ring = sticker(shapes, size)
-    layer = Image.new('RGBA', body.size, (0, 0, 0, 0))
-    layer.paste(Image.new('RGBA', body.size, CAPY_LINE), (0, 0), ring)
-    layer.paste(Image.new('RGBA', body.size, CAPY), (0, 0), body)
-    d = ImageDraw.Draw(layer)
-    for kind, box, color, *rest in details:
-        if kind == 'clip':          # mảng màu đậm ở mõm, chỉ trong phạm vi thân
-            m = Image.new('L', body.size, 0)
-            ImageDraw.Draw(m).ellipse(s(*box), fill=255)
-            layer.paste(Image.new('RGBA', body.size, color), (0, 0), ImageChops.multiply(m, body))
-        elif kind == 'e':
-            d.ellipse(s(*box), fill=color)
-        elif kind == 'arc':
-            d.arc(s(*box), rest[0], rest[1], fill=color, width=rest[2] * S)
-        elif kind == 'line':
-            d.line(s(*box), fill=color, width=rest[0] * S)
-    return layer
+def capy_sitting(img, x, y, w=200):
+    capy(img, 'ngoi', x, y, w)
 
 
-def capy_sitting(img, x, y):
-    """Capybara ngồi, nhìn sang phải, trái tim trên đầu (tự vẽ)."""
-    w, h = 220, 220
-    shapes = [('e', (18, 86, 170, 216)), ('r', (30, 74, 168, 212), 60), ('r', (72, 30, 210, 124), 46),
-              ('e', (88, 18, 118, 48))]
-    det = [('clip', (156, 44, 230, 128), CAPY_DARK),
-           ('e', (96, 26, 111, 41), CAPY_DARK),
-           ('e', (138, 58, 150, 72), INK),
-           ('e', (124, 80, 148, 94), BLUSH),
-           ('line', (196, 66, 202, 74), INK, 3),
-           ('arc', (100, 122, 168, 196), CAPY_LINE, 100, 200, 4),
-           ('line', (126, 198, 128, 214), CAPY_LINE, 4)]
-    layer = capy_layer(shapes, (w, h), det)
-    img.paste(layer, (int(x * S), int(y * S)), layer)
-    heart(ImageDraw.Draw(img), x + 140, y + 0, 18, '#F0506E')
-
-
-def capy_sleeping(img, x, y):
-    """Capybara nằm ngủ nhìn sang phải: đầu vuông to, mõm đậm, tai tròn, chân ngắn, quả quýt trên đầu, chữ zZZ."""
-    w, h = 250, 160
-    shapes = [('r', (8, 58, 178, 146), 44),            # thân
-              ('r', (124, 32, 244, 128), 40),          # đầu vuông to
-              ('e', (138, 16, 166, 44)),               # tai
-              ('r', (34, 126, 68, 152), 12),           # chân sau
-              ('r', (134, 122, 172, 152), 12)]         # chân trước
-    det = [('clip', (206, 38, 290, 140), CAPY_DARK),   # mõm
-           ('e', (146, 24, 158, 36), CAPY_DARK),       # trong tai
-           ('arc', (164, 56, 190, 76), INK, 20, 160, 5),   # mắt nhắm
-           ('e', (226, 54, 235, 63), INK),             # lỗ mũi
-           ('arc', (216, 90, 238, 108), INK, 30, 150, 3),  # miệng cười
-           ('e', (160, 84, 188, 98), BLUSH),           # má hồng
-           ('arc', (24, 78, 100, 152), CAPY_LINE, 200, 290, 4),   # đùi sau
-           ('line', (134, 136, 134, 150), CAPY_LINE, 0)]
-    layer = capy_layer(shapes, (w, h), det)
-    img.paste(layer, (int(x * S), int(y * S)), layer)
-    dr = ImageDraw.Draw(img)
-    ox, oy, r = x + 188, y + 20, 15                    # quả quýt trên đầu
-    dr.ellipse(s(ox - r - 3, oy - r - 3, ox + r + 3, oy + r + 3), fill=CAPY_LINE)
-    dr.ellipse(s(ox - r, oy - r, ox + r, oy + r), fill='#FF9F1C')
-    dr.ellipse(s(ox - 8, oy - 9, ox - 2, oy - 3), fill='#FFD08A')
-    dr.ellipse(s(ox + 1, oy - r - 9, ox + 17, oy - r + 1), fill='#4CAF50', outline=CAPY_LINE, width=2 * S)
-    for i, (sz, dx, dy) in enumerate([(26, 72, 34), (34, 98, 10), (44, 128, -20)]):
-        dr.text(s(x + dx, y + dy), 'z' if i == 0 else 'Z', font=font(sz * S), fill=CAPY_LINE, anchor='mm',
-                stroke_width=3 * S, stroke_fill='white')
+def capy_sleeping(img, x, y, w=250):
+    capy(img, 'ngu', x, y, w)
 
 
 def chubby_star(img, cx, cy, r):

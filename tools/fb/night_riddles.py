@@ -83,6 +83,12 @@ def brand(img, cx, y, size=40):
     dr.text(s(x0 + size + 14, y), label, font=f, fill=LAVENDER, anchor='lm')
 
 
+def zzz(img, x, y):
+    dr = ImageDraw.Draw(img)
+    for sz, dx, dy in [(26, 0, 24), (34, 26, 0), (44, 58, -30)]:
+        dr.text(s(x + dx, y + dy), 'z' if sz == 26 else 'Z', font=font(sz * S), fill=LAVENDER, anchor='mm')
+
+
 def cover(path, seed=1):
     W, H = 1200, 800
     img = sky(W, H, seed)
@@ -93,7 +99,8 @@ def cover(path, seed=1):
     centered(dr, W / 2, 250, 'Trước khi ngủ, thay vì lướt điện thoại', fit(dr, 'Trước khi ngủ, thay vì lướt điện thoại', 58, 1040), 'white')
     centered(dr, W / 2, 345, 'Mỗi tối 5 phút đố con một câu', font(74 * S), YELLOW, 4, SKY_TOP)
     centered(dr, W / 2, 440, 'Con thuộc cửu chương lúc nào không hay', fit(dr, 'Con thuộc cửu chương lúc nào không hay', 58, 1040), 'white')
-    capy_sleeping(img, 470, 560)
+    capy_sleeping(img, 470, 580)
+    zzz(img, 700, 560)
     chubby_star(img, 820, 600, 46)
     brand(img, W / 2, 755, 38)
     img.resize((W, H), Image.LANCZOS).save(path, quality=92)
@@ -110,7 +117,8 @@ def card(path, lines, answer, seed):
     dr.line(s(400, 238, 680, 238), fill=LAVENDER, width=2 * S)
     for i, line in enumerate(lines):
         centered(dr, W / 2, 400 + i * 120, line, font(82 * S), YELLOW)
-    capy_sleeping(img, 330, 905)
+    capy_sleeping(img, 330, 930)
+    zzz(img, 560, 905)
     chubby_star(img, 760, 930, 50)
     # đáp án: ngoài ô vuông giữa (y 135–1215) mà Facebook cắt trong lưới
     dr.line(s(160, 1150, 920, 1150), fill=LAVENDER, width=2 * S)
