@@ -1,0 +1,35 @@
+name: Bài nhiều ảnh lên fanpage   # ví dụ "Mỗi tối đố con": social/do-con/bai-N.json
+
+on:
+  workflow_dispatch:
+    inputs:
+      spec:
+        description: 'Tệp nội dung bài, ví dụ social/do-con/bai-1.json'
+        required: true
+      at:
+        description: 'Hẹn giờ (giờ Việt Nam), ví dụ 2026-12-30T20:30 — để trống = đăng ngay'
+        required: false
+      dry_run:
+        description: 'Chỉ xem trước, không đăng'
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install requests
+      - name: Đăng hoặc hẹn giờ
+        env:
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          AT: ${{ inputs.at }}
+        run: python3 tools/fb/post_album.py "${{ inputs.spec }}"
